@@ -260,6 +260,8 @@ button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visibl
 .buygroup + .buygroup { margin-top: 8px; }
 .left { font-variant-numeric: tabular-nums; font-weight: 600; color: var(--buy); font-size: 0.9rem; }
 .left.done { color: var(--accent); }
+.buygroup .left { font-size: 0.8rem; }
+.check small.sub { font-size: 0.78rem; }
 
 /* línea de tiempo del día */
 .tline { display: flex; flex-direction: column; }
@@ -1190,7 +1192,7 @@ function protein(m) {
 const baseName = item => item.split(" · ")[0];
 const siempreKey = item => "siempre-" + slug(baseName(item));
 
-/* Un renglón tildable. opts.pin: botón "Siempre hay"; opts.del: clave a borrar con la ✕ */
+/* Un renglón tildable. opts.pin: botón "Siempre hay"; opts.del: clave a borrar con la ✕; opts.sub: aclaración chica (para qué es) */
 function checkItem(key, text, opts) {
   opts = opts || {};
   const id = "c-" + key.replace(/[^a-z0-9]/gi, "-");
@@ -1199,7 +1201,7 @@ function checkItem(key, text, opts) {
   const on = siempre || store.get(key, false);
   const fl = window.nutriFlash && window.nutriFlash[key] && Date.now() - window.nutriFlash[key] < 1500 ? " flash" : "";
   return `<div class="check-row${fl}">
-    <label class="check" for="${id}"><input type="checkbox" id="${id}" data-key="${esc(key)}" ${on ? "checked" : ""} ${siempre ? "disabled" : ""}><span>${esc(text)}${siempre ? ` <small class="siempre">siempre hay</small>` : ""}</span></label>
+    <label class="check" for="${id}"><input type="checkbox" id="${id}" data-key="${esc(key)}" ${on ? "checked" : ""} ${siempre ? "disabled" : ""}><span>${esc(text)}${opts.sub ? ` <small class="sub">· ${esc(opts.sub)}</small>` : ""}${siempre ? ` <small class="siempre">siempre hay</small>` : ""}</span></label>
     ${sk ? `<button type="button" class="pin" data-pin="${sk}" aria-pressed="${siempre}" title="Siempre hay en casa">${siempre ? "Siempre hay" : "Siempre"}</button>` : ""}
     ${opts.del ? `<button type="button" class="x" data-del="${esc(opts.del)}" aria-label="Borrar">✕</button>` : ""}
   </div>`;
@@ -1239,6 +1241,16 @@ function buyGroups(dayIdx) {
     ...(semanal ? SEMANAL.map((g, gi) => ({ k: "sem" + gi, t: "De la semana · " + g.g, items: g.items, pin: true })) : [])
   ].filter(Boolean) };
 }
+/* Cada cosa de la lista, al negocio donde se compra. Lo que no es de verdulería ni de carnicería va al almacén. */
+const NEGOCIOS = [["verdu", "Verdulería"], ["carni", "Carnicería"], ["alma", "Almacén"]];
+function negocio(item) {
+  const n = baseName(item).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  if (/\bpollo|pechuga|merluza|cuadril|vacio|carre|bola de lomo|nalga|\bcarnes?\b|pescado|milanesa|peceto|\bbifes?\b|picada|osobuco/.test(n)) return "carni";
+  if (/granos|triturado|congelad|\blatas?\b|enlatad|secas?\b|remojad|frasco|pure/.test(n)) return "alma";
+  if (/calabaza|zapallo|zapallito|cebolla|verdeo|morron|\bpapas?\b|batata|repoll|zanahoria|limon|\bajo\b|brocoli|coliflor|perejil|lechuga|tomate|palta|pepino|jengibre|manzana|banana|fruta|naranja|mandarina|\bperas?\b|frutilla|kiwi|\buvas?\b|durazno|acelga|rucula|espinaca|berenjena|apio|puerro|remolacha|chaucha|albahaca|anana|melon|sandia|pomelo|ciruela|mango|cereza|arandano|frambuesa|esparrago|choclo|rabanito|radicheta|\blimas?\b|zucchini|hinojo|cebollin/.test(n)) return "verdu";
+  return "alma";
+}
+function subDeGrupo(k) { return k === "des" ? "desayuno de mañana" : k.startsWith("sem") ? "compra de la semana" : ""; }
 function leftCount(dayIdx) {
   const { d, groups } = buyGroups(dayIdx);
   let n = 0;
@@ -1255,6 +1267,13 @@ function updateLeft() {
   const left = [...document.querySelectorAll("#buy-list input[type=checkbox]")].filter(b => !b.checked && !b.disabled).length;
   el.textContent = left === 0 ? "Está todo" : `Faltan ${left}`;
   el.classList.toggle("done", left === 0);
+  document.querySelectorAll("#buy-list .buygroup[data-negocio]").forEach(g => {
+    const n = [...g.querySelectorAll("input[type=checkbox]")].filter(b => !b.checked && !b.disabled).length;
+    const s = g.querySelector("[data-left]");
+    if (!s) return;
+    s.textContent = n === 0 ? "Listo" : `Faltan ${n}`;
+    s.classList.toggle("done", n === 0);
+  });
 }
 
 /* ---------- vista Hoy: línea de tiempo ---------- */
@@ -1377,6 +1396,10 @@ function renderCompras() {
   const pinnedNames = {};
   MENU.flat().forEach(mm => mm.ing.forEach(t => { pinnedNames[siempreKey(t)] = baseName(t); }));
   DESAYUNOS.forEach(x => x.ing.forEach(t => { pinnedNames[siempreKey(t)] = baseName(t); }));
+  /* La lista del día, separada por negocio. Las claves de los tildes no cambian. */
+  const porNegocio = { verdu: [], carni: [], alma: [] };
+  groups.forEach(g => g.items.forEach((t, i) => porNegocio[negocio(t)].push(checkItem(`hoy-${di}-${g.k}-${i}`, t, { pin: g.pin, sub: subDeGrupo(g.k) }))));
+  faltas.forEach(f => porNegocio[negocio(f.t)].push(checkItem("faltaok-" + f.id, f.t, { del: "falta-" + f.id, sub: "se terminó" + (f.by ? `, anotó ${f.by}` : "") })));
 
   document.getElementById("v-compras").innerHTML = `
     <div class="stack">${dayChips()}</div>
@@ -1387,14 +1410,12 @@ function renderCompras() {
                 : `<span class="sub">Nadie se anotó para comprar.</span>
                    <span class="inline-form">${me ? "" : `<input id="me-inline" type="text" placeholder="Tu nombre" autocomplete="given-name" aria-label="Tu nombre">`}<button type="button" class="btn" data-quien="${di}" data-v="me">Voy yo</button></span>`}
       </div>
-      <p class="note">Cena: ${esc(m.cena)}${m.swapped ? " (cambiada)" : ""}. ${weekday ? "En el Día al salir del trabajo, a las 15:30" : "Cerca de casa"}. Tildá lo que ya tienen o sobró: lo que queda sin tildar es la compra.${des ? " Incluye el desayuno de mañana porque el Día y el chino abren después de que llegás." : ""} Con "Siempre" marcás lo que nunca falta en casa y se tilda solo todos los días.${semanal ? " Hoy también va la compra de la semana: lo que no es fresco de desayunos, colaciones y meriendas." : ""}</p>
+      <p class="note">Cena: ${esc(m.cena)}${m.swapped ? " (cambiada)" : ""}. ${weekday ? "En el Día al salir del trabajo, a las 15:30" : "Cerca de casa"}. La lista está separada por negocio: verdulería, carnicería (ahí va también la merluza) y almacén. Tildá lo que ya tienen o sobró: lo que queda sin tildar es la compra.${des ? " Incluye el desayuno de mañana porque el Día y el chino abren después de que llegás." : ""} Con "Siempre" marcás lo que nunca falta en casa y se tilda solo todos los días.${semanal ? " Hoy también va la compra de la semana: lo que no es fresco de desayunos, colaciones y meriendas." : ""}</p>
       ${swapSelect(d)}
       <div id="buy-list">
-        ${groups.map(g => `<div class="buygroup"><span class="label">${esc(g.t)}</span><div>${g.items.map((t, i) => checkItem(`hoy-${di}-${g.k}-${i}`, t, { pin: g.pin })).join("")}</div></div>`).join("")}
-        <div class="buygroup"><span class="label">Se terminó</span>
-          <div>${faltas.length ? faltas.map(f => checkItem("faltaok-" + f.id, f.t + (f.by ? ` · anotó ${f.by}` : ""), { del: "falta-" + f.id })).join("") : `<p class="note">Nada anotado. Cuando algo se termine en casa, anotalo acá y le aparece al otro.</p>`}</div>
-        </div>
+        ${NEGOCIOS.filter(([k]) => porNegocio[k].length).map(([k, t]) => `<div class="buygroup" data-negocio="${k}"><div class="row"><span class="label">${t}</span><span class="left" data-left></span></div><div>${porNegocio[k].join("")}</div></div>`).join("")}
       </div>
+      ${faltas.length ? "" : `<p class="note">Cuando algo se termine en casa, anotalo acá abajo: le aparece al otro en el negocio que corresponde.</p>`}
       <form id="falta-form" class="inline-form">
         <input id="falta-input" type="text" placeholder="Se terminó… (ej. café)" aria-label="Algo que se terminó" autocomplete="off">
         <button type="submit" class="btn">Anotar</button>
