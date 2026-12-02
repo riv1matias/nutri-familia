@@ -1263,7 +1263,7 @@ function recordatoriosCard() {
     <p class="note">Cada uno los agrega en su propio calendario y le avisan aunque la app esté cerrada.</p>
     <div>${RECORD.map(r => `<div class="entry"><span><strong>${r.h}</strong> ${esc(r.t.replace("Nutri: ", ""))}<br><small class="sub">${diasTxt(r)}</small></span><a class="btn" href="${esc(gcalLink(r))}" target="_blank" rel="noopener">Agregar</a></div>`).join("")}</div>
     <p class="note">"Agregar" abre Google Calendar con el evento armado y repitiéndose: tocá Guardar. Revisá que la notificación diga "a la hora del evento" (Google suele poner 30 min antes).</p>
-    <button type="button" class="btn ghost" id="ics-btn">Descargar todos juntos (iPhone u otro calendario)</button>
+    ${window.NUTRI_SITE ? `<button type="button" class="btn ghost" id="ics-btn">Descargar todos juntos (iPhone u otro calendario)</button>` : ""}
   </div>`;
 }
 
