@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1f6b4a">
+<style>
+:root { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); }
+body { margin: 0; }
+img { max-width: 100%; }
+[hidden] { display: none !important; }
+</style>
+<script>
+/* Datos compartidos entre los celulares de la familia.
+   Pegá entre las comillas la URL de tu Firebase Realtime Database (ver README).
+   Si queda vacía, cada celular guarda lo suyo. */
+window.NUTRI_DB_URL = "";
+
+(function () {
+  const base = (window.NUTRI_DB_URL || "").trim().replace(/\/+$/, "");
+  if (!base) return;
+  const ENDPOINT = base + "/nutri.json";
+  const CACHE = "nutri-cache";
+  let data = {};
+  try { data = JSON.parse(localStorage.getItem(CACHE) || "{}") || {}; } catch (e) {}
+  let pending = {};
+  let timer = null;
+  let last = JSON.stringify(data);
+
+  const saveCache = () => { try { localStorage.setItem(CACHE, JSON.stringify(data)); } catch (e) {} };
+  const setState = t => { const el = document.getElementById("sync-state"); if (el) el.textContent = t; };
+  const isoDaysAgo = n => { const d = new Date(); d.setDate(d.getDate() - n); return d.toISOString().slice(0, 10); };
+
+  function rerender(prevWeek) {
+    if (typeof renderHoy !== "function") return;
+    renderHoy(); renderCompras();
+    if (prevWeek !== data.weekOffset) renderRecetas();
+  }
+
+  async function pull() {
+    if (Object.keys(pending).length) return;
+    try {
+      const r = await fetch(ENDPOINT, { cache: "no-store" });
+      if (!r.ok) throw new Error(r.status);
+      const remote = (await r.json()) || {};
+      const s = JSON.stringify(remote);
+      const prevWeek = data.weekOffset;
+      setState("· compartido");
+      if (s !== last) { data = remote; last = s; saveCache(); rerender(prevWeek); }
+    } catch (e) { setState("· sin conexión"); }
+  }
+
+  async function push() {
+    const patch = pending;
+    pending = {};
+    const cut = isoDaysAgo(14);
+    Object.keys(data).forEach(k => {
+      const m = k.match(/^hoy-(\d{4}-\d{2}-\d{2})-/);
+      if (m && m[1] < cut) { patch[k] = null; delete data[k]; }
+    });
+    try {
+      const r = await fetch(ENDPOINT, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(patch) });
+      if (!r.ok) throw new Error(r.status);
+      last = JSON.stringify(data);
+      saveCache();
+      setState("· compartido");
+    } catch (e) {
+      pending = Object.assign(patch, pending);
+      setState("· sin conexión, reintentando");
+      clearTimeout(timer);
+      timer = setTimeout(push, 10000);
+    }
+  }
+
+  window.NUTRI_SYNC = {
+    get(k, d) { return Object.prototype.hasOwnProperty.call(data, k) && data[k] !== null ? data[k] : d; },
+    set(k, v) { data[k] = v; pending[k] = v; saveCache(); clearTimeout(timer); timer = setTimeout(push, 400); }
+  };
+
+  document.addEventListener("DOMContentLoaded", () => { setState("· conectando"); pull(); });
+  setInterval(() => { if (document.visibilityState === "visible") pull(); }, 15000);
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(); });
+})();
+</script>
