@@ -180,6 +180,42 @@ select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent);
 .chart .hit { fill: transparent; cursor: pointer; }
 .chart .tip { position: absolute; transform: translateX(-50%); background: var(--fg); color: var(--bg); font-size: 0.78rem; padding: 4px 8px; border-radius: 6px; white-space: nowrap; pointer-events: none; }
 .quien { font-size: 0.92rem; }
+.btn.solid { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.btn:disabled { opacity: 0.4; cursor: default; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; flex: none; }
+.cell.fut { opacity: 0.4; }
+.cell .dow { font-size: 0.6rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+.cell.full .dow { color: var(--surface); }
+.res-p { display: flex; flex-direction: column; gap: 4px; padding-block: 6px; }
+.res-p + .res-p { border-top: 1px solid var(--line); }
+.res-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 12px; font-size: 0.86rem; color: var(--muted); }
+.res-stats b { color: var(--fg); font-variant-numeric: tabular-nums; font-size: 1rem; }
+.res-stats em { font-style: normal; font-weight: 600; }
+.res-stats em.down { color: var(--accent); }
+.res-stats em.up { color: var(--buy); }
+.res-shared { display: flex; flex-direction: column; gap: 4px; font-size: 0.9rem; border-top: 1px solid var(--line); padding-top: 8px; }
+.cook { position: fixed; inset: 0; z-index: 40; background: var(--bg); overflow-y: auto;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(16px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.cook-in { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; min-height: 100%; }
+.cook-top { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+.cook-bar { height: 4px; background: var(--line); border-radius: 2px; overflow: hidden; }
+.cook-bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+.cook-step { font-size: 1.35rem; line-height: 1.45; margin: 0; font-weight: 500; text-wrap: pretty; }
+.cook-tbtns { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.cook-tbtns .inline-form input { flex: 0 0 76px; width: 76px; font: inherit; font-size: 16px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); }
+.cook-timers { display: flex; flex-direction: column; gap: 6px; }
+.cook-timers:empty { display: none; }
+.timer { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--tup-soft); color: var(--tup); border-radius: 10px; padding: 4px 4px 4px 12px; font-variant-numeric: tabular-nums; font-weight: 600; }
+.timer strong { font-size: 1.15rem; margin-left: auto; }
+.timer .x { color: inherit; }
+.timer.done { background: var(--buy); color: var(--surface); }
+.cook-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: auto; padding-top: 8px; }
+.cook-nav .btn { font-size: 1rem; padding: 11px 20px; }
+.cook-pill { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(78px + env(safe-area-inset-bottom, 0px)); z-index: 7;
+  background: var(--tup); color: var(--surface); border: 0; border-radius: 999px; padding: 9px 15px; font: inherit; font-weight: 600; font-variant-numeric: tabular-nums; cursor: pointer; box-shadow: 0 2px 10px rgb(0 0 0 / 0.2); }
+.cook-pill.done { background: var(--buy); }
+@media (prefers-reduced-motion: no-preference) { .timer.done, .cook-pill.done { animation: nutri-pulse 1s ease-in-out infinite; } }
+@keyframes nutri-pulse { 50% { opacity: 0.7; } }
 </style>
 
 <div class="wrap">
@@ -393,15 +429,22 @@ const EXTRAS = [
   { n: "Yogur con avena", cuando: "Desayuno en el trabajo, 2 min", pasos: ["1 yogur descremado en un vaso o bowl.", "2 o 3 cdas de avena y 1 cda de semillas.", "La fruta en cubos arriba. Si lo dejás 5 min, la avena se ablanda."] }
 ];
 
+/* Compra de los lunes: lo que no es fresco de desayunos, colaciones y meriendas. Lo fresco va en la compra del día. */
+const SEMANAL = [
+  { g: "Desayunos y meriendas", items: ["Café · 1 paquete", "Leche descremada larga vida · 3 L", "Pan de molde doble integral · 1", "Tostadas Riera integrales · 1", "Tostaditas o galletas de arroz integrales · 2", "Avena tradicional · 1"] },
+  { g: "Colaciones", items: ["Almendras 50 g · 2", "Chocolate 70% 16 g · 2", "Gelatina light · 2 sobres", "Caldo Knorr Balance · 1 caja", "Huevos · 6 (claras para los revueltos)"] },
+  { g: "Mezcla de semillas", items: ["Semillas de chía · 1", "Semillas de lino · 1", "Semillas de girasol · 1", "Semillas de sésamo · 1"] }
+];
+const esSemanal = item => /^(café|leche descremada|pan de molde|tostadas riera|tostaditas de arroz|avena|semillas|orégano)/i.test(item.split(" · ")[0]);
+function esDiaSemanal(d) { return d.getDay() === 1 || iso(d) === iso(REF); }
+const PREP = ["Mezcla de semillas en un frasco: chía, lino, girasol y sésamo (5 min).", "Gelatina light: 2 sobres, 3 h de heladera. Rinde 8 porciones.", "Si hay lechuga, lavala y secala: en una bolsa con papel de cocina dura 4–5 días."];
+
 const COMPRAS = {
   reserva: { titulo: "Reserva para la alacena", cuando: "Opcional, en Makro o Changomás cuando vayan. Lo que tengan de acá lo tildan en la compra del día.", grupos: [
     { g: "Almacén", items: ["Atún desmenuzado al natural · 5 latas", "Lentejas secas remojadas · 2", "Garbanzos secos remojados · 1", "Arvejas remojadas sin sal · 1", "Granos de choclo · 1", "Champiñones enteros · 1 frasco", "Tomate triturado · 1", "Arroz yamaní · 500 g", "Arroz integral · 1 kg", "Quinoa · 500 g", "Pan rallado integral · 1", "Avena tradicional · 1", "Aceite de oliva extra virgen · 1", "Vinagre de manzana · 1", "Especias: orégano, romero, laurel, nuez moscada"] },
     { g: "Congelados", items: ["Brócoli · 2 bolsas", "Espinaca · 1 bolsa"] },
     { g: "Verdura que dura", items: ["Papa · 1 kg", "Batata · 1 kg", "Cebolla · 2 kg", "Zanahoria · 2 kg", "Ajo · 1 cabeza", "Limones · 1 kg"] },
     { g: "Carnes, si quieren freezar", items: ["Pechuga de pollo · 1 kg (3 bolsas de 350 g)", "Filet de merluza congelado · 1,4 kg (4 bolsas de 350 g)"] }
-  ]},
-  colaciones: { titulo: "Colaciones de la semana", cuando: "En el chino o el Día a media mañana, cuando ya abrieron.", grupos: [
-    { g: "Para la heladera del trabajo", items: ["Yogur descremado batido Día 125 g · 5", "Almendras Día 50 g · 1", "Chocolate 70% Día 16 g · 2", "Caldo Knorr Balance · 1 caja", "Fruta para 2–3 días"] }
   ]}
 };
 
@@ -486,14 +529,16 @@ function meForm(id, title) {
     <button type="submit" class="btn">Guardar</button></form>`;
 }
 
-const REF = new Date(2026, 10, 29); // domingo 29/11/2026 arranca la semana 1
+const REF = new Date(2026, 11, 1); // martes 1/12/2026: día 1 de la semana 1. Cada semana del plan va de martes a lunes
 function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
 function addDays(d, n) { const x = startOfDay(d); x.setDate(x.getDate() + n); return x; }
 function weekIndex(date) {
-  const days = Math.round((startOfDay(date) - REF) / 864e5);
+  const days = Math.max(0, Math.round((startOfDay(date) - REF) / 864e5)); /* lo anterior al inicio cuenta como semana 1 */
   const base = ((Math.floor(days / 7) % 2) + 2) % 2;
   return (base + store.get("weekOffset", 0)) % 2;
 }
+function planDay(date) { return Math.round((startOfDay(date) - REF) / 864e5); }
+function planWeekStart(date) { return addDays(REF, Math.floor(planDay(date) / 7) * 7); }
 function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 function fromIso(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
 function dm(d) { return d.getDate() + "/" + (d.getMonth() + 1); }
@@ -507,7 +552,7 @@ const steps = arr => `<ol class="steps">${arr.map(a => `<li>${esc(a)}</li>`).joi
 const today = new Date();
 let selDay = today.getDay();
 let openRecipe = null;
-function dateFor(dayIdx) { return addDays(today, dayIdx - today.getDay()); }
+function dateFor(dayIdx) { const ws = planWeekStart(today); return addDays(ws, (dayIdx - ws.getDay() + 7) % 7); }
 
 /* La cena de una fecha: la del menú, o la que hayan elegido en su lugar */
 function menuFor(date) {
@@ -539,7 +584,8 @@ function checkItem(key, text, opts) {
 }
 
 function dayChips() {
-  return `<div class="days" role="group" aria-label="Elegir día">${DAYS.map((_, i) => `<button type="button" data-day="${i}" aria-pressed="${i === selDay}" class="${i === today.getDay() ? "today" : ""}">${SHORT[i]}</button>`).join("")}</div>`;
+  const ws = planWeekStart(today);
+  return `<div class="days" role="group" aria-label="Elegir día">${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(ws, i), k = d.getDay(); return `<button type="button" data-day="${k}" aria-pressed="${k === selDay}" class="${k === today.getDay() ? "today" : ""}">${SHORT[k]} ${d.getDate()}</button>`; }).join("")}</div>`;
 }
 
 function swapSelect(date) {
@@ -562,10 +608,13 @@ function buyGroups(dayIdx) {
   const m = menuFor(d);
   const tomorrow = dayIdx + 1;
   const des = tomorrow >= 1 && tomorrow <= 5 ? DESAYUNOS[tomorrow - 1] : null;
-  return { d, m, des, groups: [
+  const desIng = des ? des.ing.filter(x => !esSemanal(x)) : [];
+  const semanal = esDiaSemanal(d);
+  return { d, m, des, semanal, groups: [
     { k: "cena", t: m.vianda ? "Cena para los 3 y tu vianda de mañana" : "Cena para los 3", items: m.ing, pin: true },
-    des ? { k: "des", t: `Desayuno de mañana (${DAYS[tomorrow].toLowerCase()})`, items: des.ing, pin: true } : null,
-    { k: "fruta", t: "Fruta", items: [m.vianda ? "Fruta · 4 (postre de los 3 y tu almuerzo de mañana)" : "Fruta · 3 (postre de los 3)"] }
+    desIng.length ? { k: "des", t: `Desayuno de mañana (${DAYS[tomorrow].toLowerCase()}), lo fresco`, items: desIng, pin: true } : null,
+    { k: "fruta", t: "Fruta", items: [m.vianda ? "Fruta · 4 (postre de los 3 y tu almuerzo de mañana)" : "Fruta · 3 (postre de los 3)"] },
+    ...(semanal ? SEMANAL.map((g, gi) => ({ k: "sem" + gi, t: "De la semana · " + g.g, items: g.items, pin: true })) : [])
   ].filter(Boolean) };
 }
 function leftCount(dayIdx) {
@@ -588,7 +637,7 @@ function updateLeft() {
 
 /* ---------- vista Hoy: línea de tiempo ---------- */
 const SLOTS = ["desayuno", "col1", "almuerzo", "merienda", "col2", "cena"];
-const TAG = { comer: ["ok", "Comer"], llevar: ["ice", "Llevar"], preparar: ["tup", "Preparar"], comprar: ["buy", "Comprar"], agua: ["ice", "Tomar"], peso: ["tup", "Pesarte"] };
+const TAG = { comer: ["ok", "Comer"], llevar: ["ice", "Llevar"], preparar: ["tup", "Preparar"], comprar: ["buy", "Comprar"], agua: ["ice", "Tomar"], peso: ["tup", "Pesarte"], resumen: ["ok", "Mirar"] };
 function ev(h, tags, what, detail, extra, slot) { return { h, tags, what, detail, extra, slot }; }
 
 function renderHoy() {
@@ -609,14 +658,16 @@ function renderHoy() {
   const agua = p ? store.get(pk(p, "agua-" + di), 0) : 0;
   const hechas = p ? dayDone(p, di) : 0;
 
-  const cocinar = `<details class="inline-details" id="hoy-steps"><summary>Ver el paso a paso</summary>${steps(m.pasos)}</details>
+  const semanal = esDiaSemanal(d);
+  const prepEv = semanal ? ev("17:30", ["preparar"], "Preparar lo de la semana (20 min)", "", list(PREP) + `<a class="link" href="#recetas">Ver cómo se hacen →</a>`) : null;
+  const cocinar = `<button type="button" class="btn solid" data-cook="${m.ref}" style="align-self:flex-start">Modo cocina</button><details class="inline-details" id="hoy-steps"><summary>Ver el paso a paso</summary>${steps(m.pasos)}</details>
      <a class="link" href="#recetas" data-open="${m.ref}">Abrir la receta completa →</a>${swapSelect(d)}`;
   const antesDormir = [
     m.vianda ? "Armá el tupper de mañana y dejalo enfriar 20 min destapado antes de la heladera." : null,
     tomorrowWork ? "Dejá en la bolsa lo del desayuno de mañana." : null,
     prot ? `Si ${prot} de la cena de mañana está en el freezer, pasá el paquete a la heladera.` : null
   ].filter(Boolean);
-  const compraTxt = (left === 0 ? "Ya tienen todo." : `Faltan ${left} cosas.`) + (quien ? ` Va ${quien}.` : " Nadie se anotó todavía.");
+  const compraTxt = (left === 0 ? "Ya tienen todo." : `Faltan ${left} cosas.`) + (quien ? ` Va ${quien}.` : " Nadie se anotó todavía.") + (semanal ? " Hoy también va la compra de la semana." : "");
   const cocTitle = m.vianda ? "Cocinar la cena y tu vianda de mañana" : "Cocinar la cena";
   const cocDetail = `${m.cena}${m.swapped ? " (cambiada)" : ""}${m.vianda ? ". Vianda: " + m.vianda : ""}. Unos ${m.tiempo}.`;
 
@@ -632,7 +683,9 @@ function renderHoy() {
       ev("15:30", ["comprar"], "Compra del día en el Día", compraTxt, `<a class="link" href="#compras">Ver la lista →</a>`),
       ev("16:30", ["comer"], "Merienda en casa", MERIENDAS[selDay % MERIENDAS.length], "", "merienda"),
       ev("17:00", ["preparar"], "Adelantar la cena (opcional, 15 min)", "", list(m.adelantar)),
+      prepEv,
       ev("19:00", ["comer"], "Colación", COL_TARDE[selDay % COL_TARDE.length], "", "col2"),
+      selDay === 0 ? ev("20:00", ["resumen"], "Resumen de la semana", "Cómo les fue a cada uno: peso, días completos, caminatas, agua y gasto.", `<a class="link" href="#progreso">Verlo en Progreso →</a>`) : null,
       ev("21:15", ["preparar"], cocTitle, cocDetail, cocinar),
       ev("22:00", ["comer"], "Cena", `${m.cena}. Después, 1 fruta grande.${m.nota ? " " + m.nota : ""}`, "", "cena"),
       ev("22:45", ["preparar"], "Antes de dormir", "", antesDormir.length ? list(antesDormir) : "")
@@ -643,25 +696,27 @@ function renderHoy() {
       ev("11:00", ["comer"], "Colación", COL_MANANA[selDay % COL_MANANA.length], "", "col1"),
       ev("13:30", ["comer"], "Almuerzo", ALM_FINDE[(w * 2 + (selDay === 0 ? 1 : 0)) % ALM_FINDE.length] + ". Siempre almidón + verdura, más 1 fruta.", "", "almuerzo"),
       ev("17:00", ["comer"], "Merienda", MERIENDAS[selDay % MERIENDAS.length], "", "merienda"),
+      prepEv,
       ev("18:00", ["comprar"], "Compra del día, cerca de casa", compraTxt, `<a class="link" href="#compras">Ver la lista →</a>`),
       ev("19:00", ["comer"], "Colación", COL_TARDE[selDay % COL_TARDE.length], "", "col2"),
+      selDay === 0 ? ev("20:00", ["resumen"], "Resumen de la semana", "Cómo les fue a cada uno: peso, días completos, caminatas, agua y gasto.", `<a class="link" href="#progreso">Verlo en Progreso →</a>`) : null,
       ev("21:15", ["preparar"], cocTitle, cocDetail, cocinar),
       ev("22:00", ["comer"], "Cena", `${m.cena}. Después, 1 fruta grande.${m.nota ? " " + m.nota : ""}`, "", "cena"),
       ev("22:45", ["preparar"], "Antes de dormir", "", antesDormir.length ? list(antesDormir) : "")
-    ];
+    ].filter(Boolean);
   }
 
   const nowMin = today.getHours() * 60 + today.getMinutes();
   let nowIdx = -1;
   if (isToday) evs.forEach((e, i) => { const [hh, mm] = e.h.split(":").map(Number); if (hh * 60 + mm <= nowMin) nowIdx = i; });
 
-  document.getElementById("hdr-sub").textContent = `Semana ${weekIndex(today) + 1} · ${DAYS[today.getDay()]} ${dm(today)}`;
+  document.getElementById("hdr-sub").textContent = `Semana ${weekIndex(today) + 1} · Día ${((planDay(today) % 7) + 7) % 7 + 1} · ${DAYS[today.getDay()]} ${dm(today)}`;
   document.getElementById("v-hoy").innerHTML = `
     <div class="stack">
       ${dayChips()}
       <div class="row">
         <h2>${isToday ? "Hoy" : DAYS[selDay]}, ${DAYS[selDay].toLowerCase()} ${dm(d)}</h2>
-        <button type="button" class="btn ghost" id="flip">Estoy en la semana ${2 - w}</button>
+        <button type="button" class="btn ghost" id="flip">Cambiar a semana ${2 - w}</button>
       </div>
     </div>
     ${p ? `<div class="card strip">
@@ -669,6 +724,7 @@ function renderHoy() {
       <div class="agua" role="group" aria-label="Vasos de agua">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-agua="${pk(p, "agua-" + di)}" data-n="${n}" class="${n <= agua ? "on" : ""}" aria-label="${n} vasos" aria-pressed="${n <= agua}"></button>`).join("")}</div>
       <div class="row"><div style="flex:1;min-width:0">${checkItem(pk(p, "camine-" + di), "Caminé 30 minutos")}</div><span class="sub">Comidas hechas: ${hechas} de 6</span></div>
     </div>` : `<div class="card strip">${meForm("me-strip", "¿Quién usa este celular?")}<p class="note">Con tu nombre, el agua, la caminata, las comidas hechas y el peso quedan a tu nombre, separados de los de tu pareja.</p></div>`}
+    ${selDay === 0 && isToday ? resumenCard(today, "Resumen de la semana") : ""}
     <div class="card"><div class="tline">
       ${evs.map((e, i) => `
         <div class="ev ${i === nowIdx ? "now" : ""} ${isToday && i < nowIdx ? "past" : ""}">
@@ -686,7 +742,7 @@ function renderHoy() {
 
 /* ---------- vista Compras ---------- */
 function renderCompras() {
-  const { d, m, des, groups } = buyGroups(selDay);
+  const { d, m, des, semanal, groups } = buyGroups(selDay);
   const di = iso(d);
   const weekday = selDay >= 1 && selDay <= 5;
   const isToday = selDay === today.getDay();
@@ -709,7 +765,7 @@ function renderCompras() {
                 : `<span class="sub">Nadie se anotó para comprar.</span>
                    <span class="inline-form">${me ? "" : `<input id="me-inline" type="text" placeholder="Tu nombre" autocomplete="given-name" aria-label="Tu nombre">`}<button type="button" class="btn" data-quien="${di}" data-v="me">Voy yo</button></span>`}
       </div>
-      <p class="note">Cena: ${esc(m.cena)}${m.swapped ? " (cambiada)" : ""}. ${weekday ? "En el Día al salir del trabajo, a las 15:30" : "Cerca de casa"}. Tildá lo que ya tienen o sobró: lo que queda sin tildar es la compra.${des ? " Incluye el desayuno de mañana porque el Día y el chino abren después de que llegás." : ""} Con "Siempre" marcás lo que nunca falta en casa y se tilda solo todos los días.</p>
+      <p class="note">Cena: ${esc(m.cena)}${m.swapped ? " (cambiada)" : ""}. ${weekday ? "En el Día al salir del trabajo, a las 15:30" : "Cerca de casa"}. Tildá lo que ya tienen o sobró: lo que queda sin tildar es la compra.${des ? " Incluye el desayuno de mañana porque el Día y el chino abren después de que llegás." : ""} Con "Siempre" marcás lo que nunca falta en casa y se tilda solo todos los días.${semanal ? " Hoy también va la compra de la semana: lo que no es fresco de desayunos, colaciones y meriendas." : ""}</p>
       ${swapSelect(d)}
       <div id="buy-list">
         ${groups.map(g => `<div class="buygroup"><span class="label">${esc(g.t)}</span><div>${g.items.map((t, i) => checkItem(`hoy-${di}-${g.k}-${i}`, t, { pin: g.pin })).join("")}</div></div>`).join("")}
@@ -765,7 +821,7 @@ function renderRecetas() {
   v.innerHTML = `
     <div class="callout"><p><strong>Todo está pensado para los 3:</strong> vos, tu pareja y tu hija de 4 años. La carne y la verdura son para los tres; el almidón de cada receta suma tu vianda y la porción de ella.</p></div>
     <div class="card"><h2>Cómo organizarte</h2>
-      <span class="label">Una vez por semana (20 min, cuando puedas)</span>
+      <span class="label">Los lunes, después de la compra de la semana (20 min)</span>
       ${list(["Mezcla de semillas para toda la semana.", "Gelatina light para las colaciones.", "Lavá y secá la lechuga y guardala en una bolsa con papel de cocina: dura 4–5 días."])}
       <span class="label" style="margin-top:4px">Al llegar a casa (opcional, 15 min)</span>
       ${list(["Cada receta tiene su parte de 'Se puede adelantar': cortar, hervir el arroz o dejar el guiso hecho. Así a las 21 h cocinás la mitad."])}
@@ -789,6 +845,7 @@ function renderRecetas() {
               <summary><span class="d">${SHORT[i]}</span><span class="n">${esc(m.cena)}${m.vianda ? `<small>Vianda: ${esc(m.vianda)}</small>` : ""}</span><span class="chev" aria-hidden="true">${nota.s ? `<span class="starsmall">${stars(nota.s)}</span> ` : ""}›</span></summary>
               <div class="recbody">
                 <p class="note">Tiempo: ${esc(m.tiempo)}.${m.nota ? " " + esc(m.nota) : ""}</p>
+                <button type="button" class="btn solid" data-cook="${w}-${i}" style="align-self:flex-start">Cocinar en modo cocina</button>
                 <div class="blk"><span class="label">Ingredientes</span>${list(m.ing)}</div>
                 <div class="blk"><span class="label">Se puede adelantar a la tarde</span>${list(m.adelantar)}</div>
                 <div class="blk"><span class="label">Paso a paso</span>${steps(m.pasos)}</div>
@@ -881,7 +938,8 @@ function renderProgreso() {
     if (dayDone(P, iso(cur)) < 6) cur = addDays(cur, -1);
     while (dayDone(P, iso(cur)) >= 6 && streak < 365) { streak++; cur = addDays(cur, -1); }
   }
-  const days14 = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
+  const curWs = planWeekStart(today);
+  const semanas = [addDays(curWs, -7), curWs].filter(ws => ws >= REF);
 
   /* gasto por semana, últimas 8 */
   const gastos = store.keys("gasto-").map(k => Object.assign({ k, di: k.slice(6, 16) }, store.get(k, {}))).filter(g => g.monto);
@@ -895,7 +953,9 @@ function renderProgreso() {
   const thisW = weeks[7].v, prevW = weeks[6].v;
 
   const verbo = mine ? ["Bajaste", "Subiste"] : ["Bajó", "Subió"];
+  const dom = today.getDay() === 0;
   v.innerHTML = `
+    ${resumenCard(dom ? today : addDays(today, -today.getDay()), dom ? "Resumen de esta semana" : "Resumen de la semana pasada")}
     ${gente.length > 1 ? `<div class="days" role="group" aria-label="De quién ver el progreso">${gente.map(x => `<button type="button" data-ver="${x.id}" aria-pressed="${x.id === P}">${esc(x.n)}${x.id === me ? " (vos)" : ""}</button>`).join("")}</div>` : ""}
     ${!me ? `<div class="card">${meForm("me-prog", "¿Quién usa este celular?")}<p class="note">Poné tu nombre para anotar tu peso y llevar tu racha. ${gente.length ? "Igual podés ver el progreso de los demás." : ""}</p></div>` : ""}
     ${P ? `
@@ -917,11 +977,12 @@ function renderProgreso() {
     <div class="card">
       <div class="row"><h2>Racha de ${esc(quien)}</h2><span class="sub">Días seguidos con las 6 comidas hechas</span></div>
       <span class="bignum">${streak} ${streak === 1 ? "día" : "días"}</span>
-      <div class="grid14" role="list" aria-label="Últimos 14 días">
-        ${days14.map(d => { const n = dayDone(P, iso(d)); const ag = store.get(pk(P, "agua-" + iso(d)), 0); const cam = store.get(pk(P, "camine-" + iso(d)), false);
-          return `<div role="listitem" class="cell ${n >= 6 ? "full" : n > 0 ? "half" : ""}" title="${dm(d)}: ${n} de 6 comidas, ${ag} vasos de agua${cam ? ", caminata" : ""}"><span>${d.getDate()}</span><small>${n}/6</small>${cam ? `<i class="walk" aria-hidden="true"></i>` : ""}</div>`; }).join("")}
-      </div>
-      <p class="note">Verde: las 6 comidas hechas. Claro: algunas. El punto azul: caminata. Se tilda en Hoy, desde el celular de cada uno.</p>
+      ${semanas.map(ws => `<span class="label" style="margin-top:4px">Semana ${weekIndex(ws) + 1} · ${ws.getTime() === curWs.getTime() ? "esta" : "la anterior"}</span>
+      <div class="grid14" role="list" aria-label="Días de la semana ${weekIndex(ws) + 1}">
+        ${[0, 1, 2, 3, 4, 5, 6].map(i => { const d = addDays(ws, i); const fut = d > startOfDay(today); const n = dayDone(P, iso(d)); const ag = store.get(pk(P, "agua-" + iso(d)), 0); const cam = store.get(pk(P, "camine-" + iso(d)), false);
+          return `<div role="listitem" class="cell ${fut ? "fut" : n >= 6 ? "full" : n > 0 ? "half" : ""}" title="${dm(d)}: ${n} de 6 comidas, ${ag} vasos de agua${cam ? ", caminata" : ""}"><small class="dow">${SHORT[d.getDay()]}</small><span>${d.getDate()}</span><small>${fut ? "&nbsp;" : n + "/6"}</small>${cam ? `<i class="walk" aria-hidden="true"></i>` : ""}</div>`; }).join("")}
+      </div>`).join("")}
+      <p class="note">Cada semana del plan va de martes a lunes; arrancó el martes ${dm(REF)}. Verde: las 6 comidas hechas. Claro: algunas. El punto azul: caminata.</p>
     </div>` : ""}
 
     <div class="card">
@@ -968,6 +1029,7 @@ function renderGuia() {
       <p class="note" id="install-help" hidden>En Android: menú ⋮ del navegador → "Instalar app" o "Agregar a la pantalla principal". En iPhone: botón Compartir → "Agregar a inicio".</p>
       <button type="button" class="btn ghost" id="logout-btn">Cerrar sesión en este celular</button>` : ""}
     </div>
+    ${recordatoriosCard()}
     <div class="card"><h2>Tus porciones</h2>
       <table class="portions"><tbody>
         <tr><td>Carne, pollo o pescado</td><td>130 g en crudo (cena)</td></tr>
@@ -999,6 +1061,210 @@ function renderGuia() {
               "Nada fuera de tu lista sin consultarlo con tu nutricionista."])}
     </div>
     <p class="note">Armado a partir de tus documentos de Nutri. Los ajustes por colesterol (huevo, quesos, cerdo) conviene confirmarlos con tu nutricionista.</p>`;
+}
+
+/* ---------- resumen de la semana (lunes a domingo) ---------- */
+function resumenCard(end, titulo) {
+  end = startOfDay(end);
+  const start = addDays(end, -6), hoy = startOfDay(today);
+  const dias = Array.from({ length: 7 }, (_, i) => addDays(start, i)).filter(d => d >= REF && d <= hoy);
+  if (!dias.length) {
+    const primero = addDays(REF, (7 - REF.getDay()) % 7);
+    return `<div class="card"><h2>${titulo}</h2><p class="note">El primer resumen sale el domingo ${dm(primero)}: peso, días completos, caminatas y agua de cada uno, más el gasto y la cena mejor puntuada.</p></div>`;
+  }
+  const s1 = iso(start), s2 = iso(end);
+  const pers = personas().map(x => {
+    const comp = dias.filter(d => dayDone(x.id, iso(d)) >= 6).length;
+    const cam = dias.filter(d => store.get(pk(x.id, "camine-" + iso(d)), false)).length;
+    const agua = dias.reduce((a, d) => a + Number(store.get(pk(x.id, "agua-" + iso(d)), 0)), 0) / dias.length;
+    const pre = pk(x.id, "peso-");
+    const ps = store.keys(pre).map(k => ({ di: k.slice(pre.length), kg: Number((store.get(k, {}) || {}).kg) }))
+      .filter(p => p.kg && /^\d{4}-\d{2}-\d{2}$/.test(p.di)).sort((a, b) => a.di < b.di ? -1 : 1);
+    const en = ps.filter(p => p.di >= s1 && p.di <= s2), antes = ps.filter(p => p.di < s1);
+    let peso = `<span><b>—</b> sin pesarse</span>`;
+    if (en.length) {
+      const last = en[en.length - 1].kg;
+      const base = antes.length ? antes[antes.length - 1].kg : (en.length > 1 ? en[0].kg : null);
+      const df = base === null ? null : last - base;
+      peso = `<span><b>${last.toFixed(1)}</b> kg${df === null ? "" : ` <em class="${df <= 0 ? "down" : "up"}">${df <= 0 ? "−" : "+"}${Math.abs(df).toFixed(1)}</em>`}</span>`;
+    }
+    return `<div class="res-p"><strong>${esc(x.n)}</strong><div class="res-stats">${peso}<span><b>${comp}/${dias.length}</b> días completos</span><span><b>${cam}</b> caminata${cam === 1 ? "" : "s"}</span><span><b>${agua.toFixed(1)}</b> vasos por día</span></div></div>`;
+  }).join("");
+  const gastos = store.keys("gasto-").map(k => Object.assign({ di: k.slice(6, 16) }, store.get(k, {}))).filter(g => g.monto);
+  const p1 = iso(addDays(start, -7)), p2 = iso(addDays(start, -1));
+  const g = gastos.filter(x => x.di >= s1 && x.di <= s2).reduce((a, x) => a + Number(x.monto), 0);
+  const gp = gastos.filter(x => x.di >= p1 && x.di <= p2).reduce((a, x) => a + Number(x.monto), 0);
+  const best = dias.map(d => menuFor(d)).map(m => ({ m, s: (store.get("nota-" + m.ref, {}) || {}).s || 0 })).filter(c => c.s).sort((a, b) => b.s - a.s)[0];
+  return `<div class="card"><div class="row"><h2>${titulo}</h2><span class="sub">Del ${dm(start)} al ${dm(end)}</span></div>
+    ${pers || `<p class="note">Pongan su nombre en cada celular (Guía → Este celular) para ver cómo le fue a cada uno.</p>`}
+    <div class="res-shared">
+      <span>Gasto en comida: <b>${money(g)}</b>${gp ? ` · la semana anterior ${money(gp)}` : ""}</span>
+      <span>${best ? `La mejor puntuada: <b>${esc(best.m.cena)}</b> <span class="starsmall">${stars(best.s)}</span>` : "Ninguna cena puntuada en estos días: se puntúan en Recetas."}</span>
+    </div></div>`;
+}
+
+/* ---------- modo cocina ---------- */
+const cook = { ref: null, i: 0, lock: null, timers: [], ctx: null };
+try { cook.timers = JSON.parse(localStorage.getItem("nutri-timers") || "[]").filter(t => t.end > Date.now() - 36e5); } catch (e) {}
+document.body.insertAdjacentHTML("beforeend", `<div id="cook" class="cook" role="dialog" aria-modal="true" aria-labelledby="cook-title" hidden></div><button type="button" id="cook-pill" class="cook-pill" hidden></button>`);
+function saveTimers() { try { localStorage.setItem("nutri-timers", JSON.stringify(cook.timers)); } catch (e) {} }
+function cookMenu() { const [w, d] = cook.ref.split("-").map(Number); return MENU[w][d]; }
+function minutesIn(t) {
+  const out = []; const re = /(\d+)(?:\s*[–-]\s*\d+)?\s*min\b/g; let m;
+  while ((m = re.exec(t))) { const n = +m[1]; if (n > 0 && n <= 240 && !out.includes(n)) out.push(n); }
+  return out;
+}
+function fmtRem(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+  return (h ? h + ":" + String(mm).padStart(2, "0") : mm) + ":" + String(ss).padStart(2, "0");
+}
+function timersHtml() {
+  const now = Date.now();
+  return cook.timers.map(t => {
+    const done = t.end <= now;
+    return `<div class="timer${done ? " done" : ""}" role="timer"><span>${esc(t.label)} · ${t.n} min</span><strong>${done ? "¡Listo!" : fmtRem(t.end - now)}</strong><button type="button" class="x" data-timer-del="${t.id}" aria-label="${done ? "Apagar" : "Cancelar"} el temporizador">✕</button></div>`;
+  }).join("");
+}
+function renderCook() {
+  const m = cookMenu(), n = m.pasos.length, t = m.pasos[cook.i], last = cook.i === n - 1;
+  document.getElementById("cook").innerHTML = `<div class="cook-in">
+    <div class="cook-top"><div><span class="label">Modo cocina · paso ${cook.i + 1} de ${n}</span><h2 id="cook-title">${esc(m.cena)}</h2></div>
+      <button type="button" class="x" data-cook-close aria-label="Salir del modo cocina">✕</button></div>
+    <div class="cook-bar" aria-hidden="true"><i style="width:${(cook.i + 1) / n * 100}%"></i></div>
+    <div class="cook-timers" aria-live="polite">${timersHtml()}</div>
+    <p class="cook-step">${esc(t)}</p>
+    <div class="cook-tbtns">${minutesIn(t).map(x => `<button type="button" class="btn" data-timer="${x}">⏱ ${x} min</button>`).join("")}
+      <form class="inline-form" data-timer-form><input type="number" inputmode="numeric" min="1" max="240" placeholder="min" aria-label="Minutos del temporizador"><button type="submit" class="btn ghost">⏱ Otro tiempo</button></form></div>
+    ${last && m.tupper ? `<p class="note"><strong>Tupper:</strong> ${esc(m.tupper)}</p>` : ""}
+    <details class="inline-details"><summary>Ingredientes</summary>${list(m.ing)}</details>
+    <p class="note">${"wakeLock" in navigator ? "La pantalla queda prendida mientras está abierto, así escuchás el aviso." : "Este navegador no deja la pantalla prendida: tocala cada tanto para que suene el aviso."}</p>
+    <div class="cook-nav"><button type="button" class="btn" data-cook-step="-1" ${cook.i === 0 ? "disabled" : ""}>‹ Anterior</button>
+      <button type="button" class="btn solid" data-cook-step="1">${last ? "Terminar" : "Siguiente ›"}</button></div>
+  </div>`;
+}
+async function lockOn() {
+  try { if ("wakeLock" in navigator && !cook.lock) { cook.lock = await navigator.wakeLock.request("screen"); cook.lock.addEventListener("release", () => { cook.lock = null; }); } } catch (e) {}
+}
+function cookOpen() { return !document.getElementById("cook").hidden; }
+function openCook(ref) {
+  if (ref && ref !== cook.ref) { cook.ref = ref; cook.i = 0; }
+  if (!cook.ref) return;
+  renderCook();
+  document.getElementById("cook").hidden = false;
+  document.documentElement.style.overflow = "hidden";
+  lockOn(); tickCook();
+}
+function closeCook() {
+  document.getElementById("cook").hidden = true;
+  document.documentElement.style.overflow = "";
+  if (cook.lock) { cook.lock.release().catch(() => {}); cook.lock = null; }
+  tickCook();
+}
+function audioReady() {
+  try {
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (C && !cook.ctx) cook.ctx = new C();
+    if (cook.ctx && cook.ctx.state === "suspended") cook.ctx.resume();
+  } catch (e) {}
+}
+function beep() {
+  audioReady();
+  const ctx = cook.ctx; if (!ctx) return;
+  try {
+    [0, 0.4, 0.8].forEach(s => {
+      const o = ctx.createOscillator(), g = ctx.createGain(), t0 = ctx.currentTime + s;
+      o.frequency.value = 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(0.35, t0 + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.3);
+      o.start(t0); o.stop(t0 + 0.32);
+    });
+  } catch (e) {}
+}
+function addTimer(n) {
+  audioReady();
+  cook.timers.push({ id: rid(), n, ref: cook.ref, label: `Paso ${cook.i + 1}`, end: Date.now() + n * 60000, beeped: 0 });
+  saveTimers(); tickCook();
+}
+function delTimer(id) { cook.timers = cook.timers.filter(t => t.id !== id); saveTimers(); tickCook(); }
+let cookTick = null;
+function tickCook() {
+  const now = Date.now();
+  /* Al terminar suena y vibra; repite cada 10 s durante 2 min o hasta que lo apaguen */
+  cook.timers.forEach(t => {
+    if (t.end <= now && now - t.end < 120000 && now - (t.beeped || 0) >= 10000) {
+      t.beeped = now; saveTimers(); beep();
+      if (navigator.vibrate) navigator.vibrate([400, 200, 400, 200, 800]);
+    }
+  });
+  const box = document.querySelector("#cook .cook-timers");
+  if (cookOpen() && box) box.innerHTML = timersHtml();
+  const pill = document.getElementById("cook-pill");
+  if (!cookOpen() && cook.timers.length) {
+    const next = cook.timers.slice().sort((a, b) => a.end - b.end)[0];
+    const done = cook.timers.some(t => t.end <= now);
+    pill.hidden = false; pill.classList.toggle("done", done);
+    pill.dataset.ref = next.ref || "";
+    pill.textContent = done ? "⏱ ¡Listo! Tocá para ver" : `⏱ ${fmtRem(next.end - now)}`;
+  } else pill.hidden = true;
+  clearTimeout(cookTick);
+  if (cook.timers.length) cookTick = setTimeout(tickCook, 1000 - (now % 1000) + 5);
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") { if (cookOpen()) lockOn(); tickCook(); } });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && cookOpen()) closeCook(); });
+
+/* ---------- recordatorios para el calendario ---------- */
+const RECORD = [
+  { t: "Nutri: pesarte en ayunas", h: "05:20", dur: 10, days: ["MO"], det: "Anotalo en Progreso." },
+  { t: "Nutri: compra del día", h: "15:30", dur: 30, days: ["MO", "TU", "WE", "TH", "FR"], det: "La lista está en Compras. Los lunes también va la compra de la semana." },
+  { t: "Nutri: preparar lo de la semana", h: "17:30", dur: 20, days: ["MO"], det: "Mezcla de semillas y gelatina light." },
+  { t: "Nutri: cocinar la cena", h: "21:15", dur: 45, days: ["SU", "MO", "TU", "WE", "TH", "FR", "SA"], det: "En Hoy, tocá Modo cocina." },
+  { t: "Nutri: resumen de la semana", h: "20:00", dur: 10, days: ["SU"], det: "En Progreso." }
+];
+const BYDAY = ["SU", "MO", "TU", "WE", "TH", "FR", "SA"];
+const PLURAL = { SU: "los domingos", MO: "los lunes", TU: "los martes", WE: "los miércoles", TH: "los jueves", FR: "los viernes", SA: "los sábados" };
+function diasTxt(r) {
+  if (r.days.length === 7) return "todos los días";
+  if (r.days.join(",") === "MO,TU,WE,TH,FR") return "de lunes a viernes";
+  return r.days.map(x => PLURAL[x]).join(" y ");
+}
+function recFirst(r) { for (let i = 0; i < 7; i++) { const d = addDays(today, i); if (r.days.includes(BYDAY[d.getDay()])) return d; } return startOfDay(today); }
+function stamp(d, h, plus) {
+  const [hh, mm] = h.split(":").map(Number);
+  const x = new Date(d.getFullYear(), d.getMonth(), d.getDate(), hh, mm + (plus || 0));
+  const p = n => String(n).padStart(2, "0");
+  return `${x.getFullYear()}${p(x.getMonth() + 1)}${p(x.getDate())}T${p(x.getHours())}${p(x.getMinutes())}00`;
+}
+function siteUrl() { return window.NUTRI_SITE ? location.origin + location.pathname : ""; }
+function gcalLink(r) {
+  const d = recFirst(r);
+  const q = new URLSearchParams({ action: "TEMPLATE", text: r.t, dates: stamp(d, r.h) + "/" + stamp(d, r.h, r.dur), ctz: "America/Argentina/Buenos_Aires",
+    recur: "RRULE:FREQ=WEEKLY;BYDAY=" + r.days.join(","), details: r.det + (siteUrl() ? "\n" + siteUrl() : "") });
+  return "https://calendar.google.com/calendar/render?" + q.toString();
+}
+function icsText() {
+  const e = s => String(s).replace(/([\\,;])/g, "\\$1").replace(/\n/g, "\\n");
+  const now = new Date().toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+  const evs = RECORD.map((r, i) => {
+    const d = recFirst(r);
+    return ["BEGIN:VEVENT", `UID:nutri-${i}-${slug(r.t)}@nutri-familia`, "DTSTAMP:" + now, "DTSTART:" + stamp(d, r.h), "DTEND:" + stamp(d, r.h, r.dur),
+      "RRULE:FREQ=WEEKLY;BYDAY=" + r.days.join(","), "SUMMARY:" + e(r.t), "DESCRIPTION:" + e(r.det + (siteUrl() ? "\n" + siteUrl() : "")),
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + e(r.t), "TRIGGER:PT0M", "END:VALARM", "END:VEVENT"].join("\r\n");
+  });
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nutri Semanal//ES", "CALSCALE:GREGORIAN", "METHOD:PUBLISH", ...evs, "END:VCALENDAR"].join("\r\n") + "\r\n";
+}
+function downloadIcs() {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([icsText()], { type: "text/calendar;charset=utf-8" }));
+  a.download = "nutri-recordatorios.ics";
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+}
+function recordatoriosCard() {
+  return `<div class="card"><h2>Recordatorios en el calendario</h2>
+    <p class="note">Cada uno los agrega en su propio calendario y le avisan aunque la app esté cerrada.</p>
+    <div>${RECORD.map(r => `<div class="entry"><span><strong>${r.h}</strong> ${esc(r.t.replace("Nutri: ", ""))}<br><small class="sub">${diasTxt(r)}</small></span><a class="btn" href="${esc(gcalLink(r))}" target="_blank" rel="noopener">Agregar</a></div>`).join("")}</div>
+    <p class="note">"Agregar" abre Google Calendar con el evento armado y repitiéndose: tocá Guardar. Revisá que la notificación diga "a la hora del evento" (Google suele poner 30 min antes).</p>
+    <button type="button" class="btn ghost" id="ics-btn">Descargar todos juntos (iPhone u otro calendario)</button>
+  </div>`;
 }
 
 /* ---------- redibujar sin perder lo abierto ---------- */
@@ -1049,6 +1315,17 @@ document.addEventListener("change", e => {
 document.addEventListener("click", e => {
   const b = e.target.closest("button, a");
   if (!b) return;
+  if (b.matches("[data-cook]")) { openCook(b.dataset.cook); return; }
+  if (b.matches("[data-cook-close]")) { closeCook(); return; }
+  if (b.matches("[data-cook-step]")) {
+    const i = cook.i + Number(b.dataset.cookStep);
+    if (i >= cookMenu().pasos.length) { closeCook(); return; }
+    cook.i = Math.max(0, i); renderCook(); return;
+  }
+  if (b.matches("[data-timer]")) { addTimer(+b.dataset.timer); return; }
+  if (b.matches("[data-timer-del]")) { delTimer(b.dataset.timerDel); return; }
+  if (b.id === "cook-pill") { openCook(b.dataset.ref || cook.ref); return; }
+  if (b.id === "ics-btn") { downloadIcs(); return; }
   if (b.dataset.day !== undefined && b.matches("[data-day]")) { selDay = +b.dataset.day; refresh(["hoy", "compras"]); return; }
   if (b.id === "flip") { store.set("weekOffset", (store.get("weekOffset", 0) + 1) % 2); refresh(); return; }
   if (b.matches("[data-open]")) { openRecipe = b.dataset.open; renderRecetas(); return; }
@@ -1114,6 +1391,10 @@ document.addEventListener("submit", e => {
     if (!(n > 0)) { inp.focus(); return; }
     store.set(`gasto-${f.dataset.date}-${rid()}`, { monto: n, by: getMe() });
     inp.value = ""; inp.blur(); refresh();
+  } else if (f.matches("[data-timer-form]")) {
+    e.preventDefault();
+    const n = parseInt(f.querySelector("input").value, 10);
+    if (n > 0 && n <= 240) { addTimer(n); f.reset(); f.querySelector("input").blur(); }
   } else if (f.matches("[data-me-form]")) {
     e.preventDefault();
     const inp = f.querySelector("input");
@@ -1161,5 +1442,5 @@ function renderAll() { VIEWS.forEach(n => RENDER[n]()); }
 
 /* Que el otro celular conozca este nombre (para elegirlo en Progreso) */
 if (getMe() && store.get("persona-" + myP(), "") !== getMe()) setMe(getMe());
-renderAll(); route();
+renderAll(); route(); tickCook();
 </script>
