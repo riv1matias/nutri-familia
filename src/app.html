@@ -75,8 +75,7 @@ ol.steps li::marker { color: var(--accent); font-weight: 600; }
 .link { color: var(--accent); font-weight: 600; text-decoration: none; font-size: 0.88rem; }
 button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .row { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-.check { display: flex; gap: 10px; align-items: flex-start; padding-block: 6px; border-top: 1px solid var(--line); cursor: pointer; }
-.check:first-of-type { border-top: 0; }
+.check { display: flex; gap: 10px; align-items: flex-start; padding-block: 6px; cursor: pointer; }
 .check input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
 .check input:checked + span { text-decoration: line-through; color: var(--muted); }
 .buygroup { display: flex; flex-direction: column; gap: 2px; }
@@ -125,15 +124,62 @@ table.portions td { padding: 6px 0; border-top: 1px solid var(--line); vertical-
 table.portions td:first-child { color: var(--muted); padding-right: 12px; width: 40%; }
 nav.tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line);
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-template-columns: repeat(6, 1fr);
   padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px));
 }
-nav.tabs a { text-decoration: none; color: var(--muted); font-size: 0.74rem; font-weight: 600; text-align: center; padding: 6px 2px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+nav.tabs a { text-decoration: none; color: var(--muted); font-size: 0.7rem; font-weight: 600; text-align: center; padding: 6px 1px; border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px; }
 nav.tabs a svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 nav.tabs a[aria-current="page"] { color: var(--accent); background: var(--accent-soft); }
 .stack { display: flex; flex-direction: column; gap: 10px; }
 @media (prefers-reduced-motion: reduce) { details.rec > summary .chev { transition: none; } }
 @media (prefers-reduced-motion: no-preference) { .days button, .btn, nav.tabs a { transition: background-color .15s, color .15s; } }
+/* filas tildables, formularios y progreso */
+.check-row { display: flex; gap: 6px; align-items: center; border-top: 1px solid var(--line); }
+.check-row:first-child { border-top: 0; }
+.check-row .check { flex: 1; min-width: 0; }
+.check input:disabled + span { text-decoration: none; }
+small.siempre { font-size: 0.7rem; font-weight: 600; color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+.pin { font: inherit; font-size: 0.72rem; font-weight: 600; border: 1px solid var(--line); background: transparent; color: var(--muted); border-radius: 999px; padding: 4px 9px; cursor: pointer; flex: none; }
+.pin[aria-pressed="true"] { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+.x { font: inherit; border: 0; background: transparent; color: var(--muted); cursor: pointer; font-size: 0.9rem; flex: none; min-width: 36px; min-height: 36px; border-radius: 8px; }
+.entry { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding-block: 4px; border-top: 1px solid var(--line); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.entry:first-child, summary + .entry { border-top: 0; }
+.inline-form { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.inline-form input { flex: 1 1 110px; }
+.view input[type=text], .view input[type=number], .view input[type=date], .view select, .view textarea {
+  font: inherit; font-size: 16px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--fg); min-width: 0; }
+.view textarea { width: 100%; resize: vertical; }
+select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.swap { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
+.swap select { width: 100%; }
+.agua { display: flex; gap: 8px; flex-wrap: wrap; }
+.agua button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ice); background: transparent; cursor: pointer; padding: 0; }
+.agua button.on { background: var(--ice); }
+.hecho .check { padding-block: 0; font-size: 0.85rem; color: var(--muted); }
+.stars { display: flex; gap: 2px; }
+.stars button { font-size: 1.6rem; line-height: 1; border: 0; background: transparent; color: var(--line); cursor: pointer; padding: 2px 4px; }
+.stars button.on { color: var(--tup); }
+.starsmall { color: var(--tup); font-size: 0.78rem; }
+.bignum { font-family: var(--font-display); font-size: 1.8rem; font-weight: 750; font-variant-numeric: tabular-nums; line-height: 1.2; }
+.grid14 { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.cell { border-radius: 8px; background: var(--bg); border: 1px solid var(--line); padding: 4px 2px; text-align: center; font-size: 0.82rem; display: flex; flex-direction: column; font-variant-numeric: tabular-nums; }
+.cell small { color: var(--muted); font-size: 0.66rem; }
+.cell.half { background: var(--accent-soft); }
+.cell.full { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+.cell.full small { color: var(--surface); }
+.cell { position: relative; }
+.cell .walk { position: absolute; top: 4px; right: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--ice); }
+.chart { position: relative; }
+.chart svg { width: 100%; height: auto; display: block; overflow: visible; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .axis { fill: var(--muted); font-size: 10px; font-family: var(--font-body); }
+.chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .pt { fill: var(--accent); stroke: var(--surface); stroke-width: 2; pointer-events: none; }
+.chart .bar { fill: var(--accent); opacity: 0.55; }
+.chart .bar.cur { opacity: 1; }
+.chart .hit { fill: transparent; cursor: pointer; }
+.chart .tip { position: absolute; transform: translateX(-50%); background: var(--fg); color: var(--bg); font-size: 0.78rem; padding: 4px 8px; border-radius: 6px; white-space: nowrap; pointer-events: none; }
+.quien { font-size: 0.92rem; }
 </style>
 
 <div class="wrap">
@@ -145,6 +191,7 @@ nav.tabs a[aria-current="page"] { color: var(--accent); background: var(--accent
   <section class="view" id="v-hoy" aria-label="Hoy"></section>
   <section class="view" id="v-compras" aria-label="Compras" hidden></section>
   <section class="view" id="v-recetas" aria-label="Recetas" hidden></section>
+  <section class="view" id="v-progreso" aria-label="Progreso" hidden></section>
   <section class="view" id="v-productos" aria-label="Góndola" hidden></section>
   <section class="view" id="v-guia" aria-label="Guía" hidden></section>
 </div>
@@ -153,6 +200,7 @@ nav.tabs a[aria-current="page"] { color: var(--accent); background: var(--accent
   <a href="#hoy" data-v="hoy"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg>Hoy</a>
   <a href="#compras" data-v="compras"><svg viewBox="0 0 24 24"><path d="M5 7h14l-1.5 11a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>Compras</a>
   <a href="#recetas" data-v="recetas"><svg viewBox="0 0 24 24"><path d="M6 11h12v3a6 6 0 0 1-12 0z"/><path d="M4 11h16M9 7c0-1.5 1-2 1-3.5M13 7c0-1.5 1-2 1-3.5"/></svg>Recetas</a>
+  <a href="#progreso" data-v="progreso"><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M5 15l4-4 3 3 6-7"/></svg>Progreso</a>
   <a href="#productos" data-v="productos"><svg viewBox="0 0 24 24"><path d="M4 9l8-5 8 5v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><path d="M9 20v-6h6v6"/></svg>Góndola</a>
   <a href="#guia" data-v="guia"><svg viewBox="0 0 24 24"><path d="M5 4h10l4 4v12H5z"/><path d="M9 12h6M9 16h6"/></svg>Guía</a>
 </nav>
@@ -399,130 +447,206 @@ const PRODUCTOS = [
 ];
 
 /* ---------- estado ---------- */
-/* Si la página trae datos compartidos (window.NUTRI_SYNC), lo tildado se guarda ahí; si no, en este navegador. */
+/* Si la página trae datos compartidos (window.NUTRI_SYNC), todo se guarda ahí; si no, en este navegador. */
 const store = {
   get(k, d) { if (window.NUTRI_SYNC) return window.NUTRI_SYNC.get(k, d); try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
-  set(k, v) { if (window.NUTRI_SYNC) return window.NUTRI_SYNC.set(k, v); try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  set(k, v) {
+    if (window.NUTRI_SYNC) return window.NUTRI_SYNC.set(k, v);
+    try { if (v === null || v === undefined) localStorage.removeItem(k); else localStorage.setItem(k, JSON.stringify(v)); } catch (e) {}
+  },
+  del(k) { this.set(k, null); },
+  keys(prefix) {
+    let all = [];
+    if (window.NUTRI_SYNC) all = window.NUTRI_SYNC.keys();
+    else { try { for (let i = 0; i < localStorage.length; i++) all.push(localStorage.key(i)); } catch (e) {} }
+    return all.filter(k => k && k.startsWith(prefix));
+  }
 };
+/* El nombre de quien usa este celular no se comparte */
+function getMe() { try { return localStorage.getItem("nutri-me") || ""; } catch (e) { return ""; } }
+function setMe(v) { try { localStorage.setItem("nutri-me", v.trim()); } catch (e) {} }
+
 const REF = new Date(2026, 10, 29); // domingo 29/11/2026 arranca la semana 1
 function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+function addDays(d, n) { const x = startOfDay(d); x.setDate(x.getDate() + n); return x; }
 function weekIndex(date) {
   const days = Math.round((startOfDay(date) - REF) / 864e5);
   const base = ((Math.floor(days / 7) % 2) + 2) % 2;
   return (base + store.get("weekOffset", 0)) % 2;
 }
 function iso(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function fromIso(s) { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); }
+function dm(d) { return d.getDate() + "/" + (d.getMonth() + 1); }
 function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]); }
+function slug(s) { return String(s).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""); }
+function rid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function money(n) { return "$" + Math.round(n).toLocaleString("es-AR"); }
 const list = arr => `<ul class="plain">${arr.map(a => `<li>${esc(a)}</li>`).join("")}</ul>`;
 const steps = arr => `<ol class="steps">${arr.map(a => `<li>${esc(a)}</li>`).join("")}</ol>`;
 
 const today = new Date();
 let selDay = today.getDay();
 let openRecipe = null;
+function dateFor(dayIdx) { return addDays(today, dayIdx - today.getDay()); }
 
-function dateFor(dayIdx) { const d = startOfDay(today); d.setDate(d.getDate() + (dayIdx - today.getDay())); return d; }
+/* La cena de una fecha: la del menú, o la que hayan elegido en su lugar */
+function menuFor(date) {
+  const s = store.get("swap-" + iso(date), null);
+  if (s) { const [w, d] = String(s).split("-").map(Number); if (MENU[w] && MENU[w][d]) return Object.assign({}, MENU[w][d], { ref: `${w}-${d}`, swapped: true }); }
+  const w = weekIndex(date), d = date.getDay();
+  return Object.assign({}, MENU[w][d], { ref: `${w}-${d}`, swapped: false });
+}
+function protein(m) {
+  const p = m.ing.find(x => /pollo|merluza|cuadril|vacío|carré|bola de lomo|nalga/i.test(x));
+  return p ? p.split(" · ")[0].toLowerCase() : null;
+}
+const baseName = item => item.split(" · ")[0];
+const siempreKey = item => "siempre-" + slug(baseName(item));
 
-function checkItem(key, text) {
+/* Un renglón tildable. opts.pin: botón "Siempre hay"; opts.del: clave a borrar con la ✕ */
+function checkItem(key, text, opts) {
+  opts = opts || {};
   const id = "c-" + key.replace(/[^a-z0-9]/gi, "-");
-  const on = store.get(key, false);
-  return `<label class="check" for="${id}"><input type="checkbox" id="${id}" data-key="${esc(key)}" ${on ? "checked" : ""}><span>${esc(text)}</span></label>`;
+  const sk = opts.pin ? siempreKey(text) : null;
+  const siempre = sk ? !!store.get(sk, false) : false;
+  const on = siempre || store.get(key, false);
+  const fl = window.nutriFlash && window.nutriFlash[key] && Date.now() - window.nutriFlash[key] < 1500 ? " flash" : "";
+  return `<div class="check-row${fl}">
+    <label class="check" for="${id}"><input type="checkbox" id="${id}" data-key="${esc(key)}" ${on ? "checked" : ""} ${siempre ? "disabled" : ""}><span>${esc(text)}${siempre ? ` <small class="siempre">siempre hay</small>` : ""}</span></label>
+    ${sk ? `<button type="button" class="pin" data-pin="${sk}" aria-pressed="${siempre}" title="Siempre hay en casa">${siempre ? "Siempre hay" : "Siempre"}</button>` : ""}
+    ${opts.del ? `<button type="button" class="x" data-del="${esc(opts.del)}" aria-label="Borrar">✕</button>` : ""}
+  </div>`;
 }
 
 function dayChips() {
   return `<div class="days" role="group" aria-label="Elegir día">${DAYS.map((_, i) => `<button type="button" data-day="${i}" aria-pressed="${i === selDay}" class="${i === today.getDay() ? "today" : ""}">${SHORT[i]}</button>`).join("")}</div>`;
 }
-function bindChips(root) {
-  root.querySelectorAll("[data-day]").forEach(b => b.addEventListener("click", () => { selDay = +b.dataset.day; renderHoy(); renderCompras(); }));
+
+function swapSelect(date) {
+  const di = iso(date);
+  const cur = store.get("swap-" + di, "");
+  const w = weekIndex(date), d = date.getDay();
+  const opts = MENU.map((wk, wi) => wk.map((m, i) => `<option value="${wi}-${i}" ${cur === `${wi}-${i}` ? "selected" : ""}>S${wi + 1} ${SHORT[i]} · ${esc(m.cena)}</option>`).join("")).join("");
+  return `<label class="swap" for="swap-${di}"><span class="label">Cambiar la cena de este día</span>
+    <select id="swap-${di}" data-swap="${di}"><option value="">La del menú: ${esc(MENU[w][d].cena)}</option>${opts}</select></label>`;
 }
 
-/* La compra del día: cena + vianda de mañana + desayuno de mañana + fruta */
+/* ---------- se terminó / siempre hay ---------- */
+function faltantes() {
+  return store.keys("falta-").map(k => Object.assign({ id: k.slice(6) }, store.get(k, {}))).filter(f => f.t).sort((a, b) => (a.at || 0) - (b.at || 0));
+}
+
+/* La compra del día: cena + vianda de mañana + desayuno de mañana + fruta + lo que se terminó */
 function buyGroups(dayIdx) {
   const d = dateFor(dayIdx);
-  const m = MENU[weekIndex(d)][dayIdx];
+  const m = menuFor(d);
   const tomorrow = dayIdx + 1;
   const des = tomorrow >= 1 && tomorrow <= 5 ? DESAYUNOS[tomorrow - 1] : null;
   return { d, m, des, groups: [
-    { k: "cena", t: m.vianda ? "Cena para los 3 y tu vianda de mañana" : "Cena para los 3", items: m.ing },
-    des ? { k: "des", t: `Desayuno de mañana (${DAYS[tomorrow].toLowerCase()})`, items: des.ing } : null,
+    { k: "cena", t: m.vianda ? "Cena para los 3 y tu vianda de mañana" : "Cena para los 3", items: m.ing, pin: true },
+    des ? { k: "des", t: `Desayuno de mañana (${DAYS[tomorrow].toLowerCase()})`, items: des.ing, pin: true } : null,
     { k: "fruta", t: "Fruta", items: [m.vianda ? "Fruta · 4 (postre de los 3 y tu almuerzo de mañana)" : "Fruta · 3 (postre de los 3)"] }
   ].filter(Boolean) };
 }
 function leftCount(dayIdx) {
   const { d, groups } = buyGroups(dayIdx);
   let n = 0;
-  groups.forEach(g => g.items.forEach((_, i) => { if (!store.get(`hoy-${iso(d)}-${g.k}-${i}`, false)) n++; }));
+  groups.forEach(g => g.items.forEach((t, i) => {
+    if (g.pin && store.get(siempreKey(t), false)) return;
+    if (!store.get(`hoy-${iso(d)}-${g.k}-${i}`, false)) n++;
+  }));
+  faltantes().forEach(f => { if (!store.get("faltaok-" + f.id, false)) n++; });
   return n;
+}
+function updateLeft() {
+  const el = document.getElementById("buy-left");
+  if (!el) return;
+  const left = [...document.querySelectorAll("#buy-list input[type=checkbox]")].filter(b => !b.checked && !b.disabled).length;
+  el.textContent = left === 0 ? "Está todo" : `Faltan ${left}`;
+  el.classList.toggle("done", left === 0);
 }
 
 /* ---------- vista Hoy: línea de tiempo ---------- */
-function ev(h, tags, what, detail, extra) {
-  return { h, tags, what, detail, extra };
-}
-const TAG = { comer: ["ok", "Comer"], llevar: ["ice", "Llevar"], preparar: ["tup", "Preparar"], comprar: ["buy", "Comprar"], agua: ["ice", "Tomar"] };
+const SLOTS = ["desayuno", "col1", "almuerzo", "merienda", "col2", "cena"];
+const TAG = { comer: ["ok", "Comer"], llevar: ["ice", "Llevar"], preparar: ["tup", "Preparar"], comprar: ["buy", "Comprar"], agua: ["ice", "Tomar"], peso: ["tup", "Pesarte"] };
+function ev(h, tags, what, detail, extra, slot) { return { h, tags, what, detail, extra, slot }; }
 
 function renderHoy() {
   const d = dateFor(selDay);
+  const di = iso(d);
   const w = weekIndex(d);
-  const m = MENU[w][selDay];
+  const m = menuFor(d);
   const weekday = selDay >= 1 && selDay <= 5;
-  const prev = selDay === 0 ? null : MENU[w][selDay - 1];
+  const prev = selDay === 0 ? null : menuFor(addDays(d, -1));
+  const mt = menuFor(addDays(d, 1));
   const tomorrowWork = selDay + 1 >= 1 && selDay + 1 <= 5;
   const isToday = selDay === today.getDay();
   const left = leftCount(selDay);
   const tupperHoy = weekday && prev && prev.vianda ? prev.vianda : null;
+  const quien = store.get("quien-" + di, "");
+  const prot = protein(mt);
+  const agua = store.get("agua-" + di, 0);
+  const hechas = SLOTS.filter(s => store.get(`hecho-${di}-${s}`, false)).length;
 
-  const cocinar = `<details class="inline-details"><summary>Ver el paso a paso</summary>${steps(m.pasos)}</details>
-     <a class="link" href="#recetas" data-open="${w}-${selDay}">Abrir la receta completa →</a>`;
+  const cocinar = `<details class="inline-details" id="hoy-steps"><summary>Ver el paso a paso</summary>${steps(m.pasos)}</details>
+     <a class="link" href="#recetas" data-open="${m.ref}">Abrir la receta completa →</a>${swapSelect(d)}`;
   const antesDormir = [
     m.vianda ? "Armá el tupper de mañana y dejalo enfriar 20 min destapado antes de la heladera." : null,
     tomorrowWork ? "Dejá en la bolsa lo del desayuno de mañana." : null,
-    m.freezer ? `Si ${m.freezer} de la cena de mañana está en el freezer, pasá el paquete a la heladera.` : null
+    prot ? `Si ${prot} de la cena de mañana está en el freezer, pasá el paquete a la heladera.` : null
   ].filter(Boolean);
+  const compraTxt = (left === 0 ? "Ya tienen todo." : `Faltan ${left} cosas.`) + (quien ? ` Va ${quien}.` : " Nadie se anotó todavía.");
+  const cocTitle = m.vianda ? "Cocinar la cena y tu vianda de mañana" : "Cocinar la cena";
+  const cocDetail = `${m.cena}${m.swapped ? " (cambiada)" : ""}${m.vianda ? ". Vianda: " + m.vianda : ""}. Unos ${m.tiempo}.`;
 
   let evs;
   if (weekday) {
     evs = [
+      selDay === 1 ? ev("05:20", ["peso"], "Pesarte en ayunas", "Una vez por semana, siempre igual: lunes, al levantarte.", `<a class="link" href="#progreso">Anotar el peso →</a>`) : null,
       ev("05:30", ["llevar"], "Salís de casa", "", list([tupperHoy ? `Tupper: ${tupperHoy}` : "Hoy no hay tupper: almorzá algo del Día (ensalada + 1 almidón)", "1 fruta grande para el almuerzo", "Lo del desayuno: " + DESAYUNOS[selDay - 1].ing.map(x => x.split(" · ")[0]).join(", ")])),
-      ev("06:45", ["comer"], "Desayuno en el trabajo", DESAYUNOS[selDay - 1].t),
-      ev("10:00", ["comer"], "Colación", COL_MANANA[(selDay - 1) % COL_MANANA.length] + ". Si no la llevaste, ya abrió el chino."),
+      ev("06:45", ["comer"], "Desayuno en el trabajo", DESAYUNOS[selDay - 1].t, "", "desayuno"),
+      ev("10:00", ["comer"], "Colación", COL_MANANA[(selDay - 1) % COL_MANANA.length] + ". Si no la llevaste, ya abrió el chino.", "", "col1"),
       ev("12:30", ["agua"], "Caldo o 2 vasos de agua", "30 min antes de comer: un caldo Knorr Balance con agua caliente."),
-      ev("13:00", ["comer"], "Almuerzo", tupperHoy ? `${tupperHoy}. Calentalo 2–3 min en el micro, revolviendo a mitad. Después, la fruta.` : "Almidón + verdura, más 1 fruta."),
-      ev("15:30", ["comprar"], "Compra del día en el Día", left === 0 ? "Ya tienen todo." : `Faltan ${left} cosas.`, `<a class="link" href="#compras">Ver la lista →</a>`),
-      ev("16:30", ["comer"], "Merienda en casa", MERIENDAS[selDay % MERIENDAS.length]),
+      ev("13:00", ["comer"], "Almuerzo", tupperHoy ? `${tupperHoy}. Calentalo 2–3 min en el micro, revolviendo a mitad. Después, la fruta.` : "Almidón + verdura, más 1 fruta.", "", "almuerzo"),
+      ev("15:30", ["comprar"], "Compra del día en el Día", compraTxt, `<a class="link" href="#compras">Ver la lista →</a>`),
+      ev("16:30", ["comer"], "Merienda en casa", MERIENDAS[selDay % MERIENDAS.length], "", "merienda"),
       ev("17:00", ["preparar"], "Adelantar la cena (opcional, 15 min)", "", list(m.adelantar)),
-      ev("19:00", ["comer"], "Colación", COL_TARDE[selDay % COL_TARDE.length]),
-      ev("21:15", ["preparar"], m.vianda ? "Cocinar la cena y tu vianda de mañana" : "Cocinar la cena", `${m.cena}${m.vianda ? ". Vianda: " + m.vianda : ""}. Unos ${m.tiempo}.`, cocinar),
-      ev("22:00", ["comer"], "Cena", `${m.cena}. Después, 1 fruta grande.`),
+      ev("19:00", ["comer"], "Colación", COL_TARDE[selDay % COL_TARDE.length], "", "col2"),
+      ev("21:15", ["preparar"], cocTitle, cocDetail, cocinar),
+      ev("22:00", ["comer"], "Cena", `${m.cena}. Después, 1 fruta grande.${m.nota ? " " + m.nota : ""}`, "", "cena"),
       ev("22:45", ["preparar"], "Antes de dormir", "", antesDormir.length ? list(antesDormir) : "")
-    ];
+    ].filter(Boolean);
   } else {
     evs = [
-      ev("09:00", ["comer"], "Desayuno en casa", MERIENDAS[(selDay + 1) % MERIENDAS.length]),
-      ev("11:00", ["comer"], "Colación", COL_MANANA[selDay % COL_MANANA.length]),
-      ev("13:30", ["comer"], "Almuerzo", ALM_FINDE[(w * 2 + (selDay === 0 ? 1 : 0)) % ALM_FINDE.length] + ". Siempre almidón + verdura, más 1 fruta."),
-      ev("17:00", ["comer"], "Merienda", MERIENDAS[selDay % MERIENDAS.length]),
-      ev("18:00", ["comprar"], "Compra del día, cerca de casa", left === 0 ? "Ya tienen todo." : `Faltan ${left} cosas.`, `<a class="link" href="#compras">Ver la lista →</a>`),
-      ev("19:00", ["comer"], "Colación", COL_TARDE[selDay % COL_TARDE.length]),
-      ev("21:15", ["preparar"], m.vianda ? "Cocinar la cena y tu vianda de mañana" : "Cocinar la cena", `${m.cena}${m.vianda ? ". Vianda: " + m.vianda : ""}. Unos ${m.tiempo}.`, cocinar),
-      ev("22:00", ["comer"], "Cena", `${m.cena}. Después, 1 fruta grande.${m.nota ? " " + m.nota : ""}`),
+      ev("09:00", ["comer"], "Desayuno en casa", MERIENDAS[(selDay + 1) % MERIENDAS.length], "", "desayuno"),
+      ev("11:00", ["comer"], "Colación", COL_MANANA[selDay % COL_MANANA.length], "", "col1"),
+      ev("13:30", ["comer"], "Almuerzo", ALM_FINDE[(w * 2 + (selDay === 0 ? 1 : 0)) % ALM_FINDE.length] + ". Siempre almidón + verdura, más 1 fruta.", "", "almuerzo"),
+      ev("17:00", ["comer"], "Merienda", MERIENDAS[selDay % MERIENDAS.length], "", "merienda"),
+      ev("18:00", ["comprar"], "Compra del día, cerca de casa", compraTxt, `<a class="link" href="#compras">Ver la lista →</a>`),
+      ev("19:00", ["comer"], "Colación", COL_TARDE[selDay % COL_TARDE.length], "", "col2"),
+      ev("21:15", ["preparar"], cocTitle, cocDetail, cocinar),
+      ev("22:00", ["comer"], "Cena", `${m.cena}. Después, 1 fruta grande.${m.nota ? " " + m.nota : ""}`, "", "cena"),
       ev("22:45", ["preparar"], "Antes de dormir", "", antesDormir.length ? list(antesDormir) : "")
     ];
   }
-  if (m.nota && weekday) evs[10].detail += " " + m.nota;
 
   const nowMin = today.getHours() * 60 + today.getMinutes();
   let nowIdx = -1;
   if (isToday) evs.forEach((e, i) => { const [hh, mm] = e.h.split(":").map(Number); if (hh * 60 + mm <= nowMin) nowIdx = i; });
 
-  document.getElementById("hdr-sub").textContent = `Semana ${weekIndex(today) + 1} · ${DAYS[today.getDay()]} ${today.getDate()}/${today.getMonth() + 1}`;
-  const v = document.getElementById("v-hoy");
-  v.innerHTML = `
+  document.getElementById("hdr-sub").textContent = `Semana ${weekIndex(today) + 1} · ${DAYS[today.getDay()]} ${dm(today)}`;
+  document.getElementById("v-hoy").innerHTML = `
     <div class="stack">
       ${dayChips()}
       <div class="row">
-        <h2>${isToday ? "Hoy" : DAYS[selDay]}, ${DAYS[selDay].toLowerCase()} ${d.getDate()}/${d.getMonth() + 1}</h2>
+        <h2>${isToday ? "Hoy" : DAYS[selDay]}, ${DAYS[selDay].toLowerCase()} ${dm(d)}</h2>
         <button type="button" class="btn ghost" id="flip">Estoy en la semana ${2 - w}</button>
       </div>
+    </div>
+    <div class="card strip">
+      <div class="row"><span class="label">Agua</span><span class="sub">${agua} de 8 vasos</span></div>
+      <div class="agua" role="group" aria-label="Vasos de agua">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-agua="${di}" data-n="${n}" class="${n <= agua ? "on" : ""}" aria-label="${n} vasos" aria-pressed="${n <= agua}"></button>`).join("")}</div>
+      <div class="row"><div style="flex:1;min-width:0">${checkItem("camine-" + di, "Caminé 30 minutos")}</div><span class="sub">Comidas hechas: ${hechas} de 6</span></div>
     </div>
     <div class="card"><div class="tline">
       ${evs.map((e, i) => `
@@ -533,44 +657,74 @@ function renderHoy() {
             <div class="what">${esc(e.what)}</div>
             ${e.detail ? `<div class="detail">${esc(e.detail)}</div>` : ""}
             ${e.extra || ""}
+            ${e.slot ? `<div class="hecho">${checkItem(`hecho-${di}-${e.slot}`, "Hecho")}</div>` : ""}
           </div>
         </div>`).join("")}
     </div></div>`;
-  bindChips(v);
-  v.querySelector("#flip").addEventListener("click", () => { store.set("weekOffset", (store.get("weekOffset", 0) + 1) % 2); renderAll(); });
-  v.querySelectorAll("[data-open]").forEach(a => a.addEventListener("click", () => { openRecipe = a.dataset.open; renderRecetas(); }));
 }
 
 /* ---------- vista Compras ---------- */
-function updateLeft() {
-  const el = document.getElementById("buy-left");
-  if (!el) return;
-  const left = [...document.querySelectorAll("#buy-list input[type=checkbox]")].filter(b => !b.checked).length;
-  el.textContent = left === 0 ? "Está todo" : `Faltan ${left}`;
-  el.classList.toggle("done", left === 0);
-}
 function renderCompras() {
-  const { d, des, groups } = buyGroups(selDay);
+  const { d, m, des, groups } = buyGroups(selDay);
+  const di = iso(d);
   const weekday = selDay >= 1 && selDay <= 5;
   const isToday = selDay === today.getDay();
-  const v = document.getElementById("v-compras");
-  v.innerHTML = `
+  const quien = store.get("quien-" + di, "");
+  const me = getMe();
+  const faltas = faltantes();
+  const anyDone = faltas.some(f => store.get("faltaok-" + f.id, false));
+  const gastos = store.keys("gasto-" + di + "-").map(k => Object.assign({ k }, store.get(k, {}))).filter(g => g.monto);
+  const pinned = store.keys("siempre-").filter(k => store.get(k, false));
+  const pinnedNames = {};
+  MENU.flat().forEach(mm => mm.ing.forEach(t => { pinnedNames[siempreKey(t)] = baseName(t); }));
+  DESAYUNOS.forEach(x => x.ing.forEach(t => { pinnedNames[siempreKey(t)] = baseName(t); }));
+
+  document.getElementById("v-compras").innerHTML = `
     <div class="stack">${dayChips()}</div>
     <div class="card buy">
-      <div class="row"><h2>Compra ${isToday ? "de hoy" : "del " + DAYS[selDay].toLowerCase()} ${d.getDate()}/${d.getMonth() + 1}</h2><span class="left" id="buy-left"></span></div>
-      <p class="note">${weekday ? "En el Día al salir del trabajo, a las 15:30" : "Cerca de casa"}. Tildá lo que ya tienen en casa o sobró: lo que queda sin tildar es la compra.${des ? " Incluye el desayuno de mañana porque el Día y el chino abren después de que llegás." : ""}</p>
-      <div id="buy-list">${groups.map(g => `<div class="buygroup"><span class="label">${esc(g.t)}</span><div>${g.items.map((t, i) => checkItem(`hoy-${iso(d)}-${g.k}-${i}`, t)).join("")}</div></div>`).join("")}</div>
+      <div class="row"><h2>Compra ${isToday ? "de hoy" : "del " + DAYS[selDay].toLowerCase()} ${dm(d)}</h2><span class="left" id="buy-left"></span></div>
+      <div class="row quien">
+        ${quien ? `<span>Compra: <strong>${esc(quien)}</strong></span><button type="button" class="btn ghost" data-quien="${di}" data-v="">Dejar</button>`
+                : `<span class="sub">Nadie se anotó para comprar.</span>
+                   <span class="inline-form">${me ? "" : `<input id="me-inline" type="text" placeholder="Tu nombre" autocomplete="given-name" aria-label="Tu nombre">`}<button type="button" class="btn" data-quien="${di}" data-v="me">Voy yo</button></span>`}
+      </div>
+      <p class="note">Cena: ${esc(m.cena)}${m.swapped ? " (cambiada)" : ""}. ${weekday ? "En el Día al salir del trabajo, a las 15:30" : "Cerca de casa"}. Tildá lo que ya tienen o sobró: lo que queda sin tildar es la compra.${des ? " Incluye el desayuno de mañana porque el Día y el chino abren después de que llegás." : ""} Con "Siempre" marcás lo que nunca falta en casa y se tilda solo todos los días.</p>
+      ${swapSelect(d)}
+      <div id="buy-list">
+        ${groups.map(g => `<div class="buygroup"><span class="label">${esc(g.t)}</span><div>${g.items.map((t, i) => checkItem(`hoy-${di}-${g.k}-${i}`, t, { pin: g.pin })).join("")}</div></div>`).join("")}
+        <div class="buygroup"><span class="label">Se terminó</span>
+          <div>${faltas.length ? faltas.map(f => checkItem("faltaok-" + f.id, f.t + (f.by ? ` · anotó ${f.by}` : ""), { del: "falta-" + f.id })).join("") : `<p class="note">Nada anotado. Cuando algo se termine en casa, anotalo acá y le aparece al otro.</p>`}</div>
+        </div>
+      </div>
+      <form id="falta-form" class="inline-form">
+        <input id="falta-input" type="text" placeholder="Se terminó… (ej. café)" aria-label="Algo que se terminó" autocomplete="off">
+        <button type="submit" class="btn">Anotar</button>
+      </form>
+      ${anyDone ? `<button type="button" class="btn ghost" id="borrar-comprados">Borrar lo comprado de "Se terminó"</button>` : ""}
     </div>
+
+    <div class="card">
+      <h2>¿Cuánto gastaron?</h2>
+      <form id="gasto-form" class="inline-form" data-date="${di}">
+        <input id="gasto-monto" type="number" inputmode="decimal" min="0" step="1" placeholder="Monto en $" aria-label="Monto gastado">
+        <button type="submit" class="btn">Guardar</button>
+      </form>
+      ${gastos.length ? `<div>${gastos.map(g => `<div class="entry"><span>${money(g.monto)}${g.by ? ` · ${esc(g.by)}` : ""}</span><button type="button" class="x" data-del="${esc(g.k)}" aria-label="Borrar">✕</button></div>`).join("")}</div>
+        <p class="note">Total del ${dm(d)}: ${money(gastos.reduce((a, g) => a + Number(g.monto), 0))}. El resumen semanal está en Progreso.</p>` : `<p class="note">Cargá el total del ticket y en Progreso ves el gasto por semana.</p>`}
+    </div>
+
+    <div class="card">
+      <h2>Siempre hay en casa</h2>
+      ${pinned.length ? `<div>${pinned.map(k => `<div class="entry"><span>${esc(pinnedNames[k] || k.slice(8).replace(/-/g, " "))}</span><button type="button" class="btn ghost" data-pin="${k}" aria-pressed="true">Quitar</button></div>`).join("")}</div>`
+                      : `<p class="note">Todavía nada. Tocá "Siempre" al lado de un ingrediente (aceite, sal, ajo, avena…) y deja de aparecer como pendiente.</p>`}
+    </div>
+
     ${Object.entries(COMPRAS).map(([k, c]) => `
     <div class="card">
       <div class="row"><h2>${esc(c.titulo)}</h2><button type="button" class="btn ghost" data-reset="${k}">Desmarcar todo</button></div>
       <p class="note">${esc(c.cuando)}</p>
       ${c.grupos.map((g, gi) => `<span class="label" style="margin-top:6px">${esc(g.g)}</span><div>${g.items.map((t, i) => checkItem(`list-${k}-${gi}-${i}`, t)).join("")}</div>`).join("")}
     </div>`).join("")}`;
-  bindChips(v);
-  v.querySelectorAll("[data-reset]").forEach(b => b.addEventListener("click", () => {
-    v.querySelectorAll(`input[data-key^="list-${b.dataset.reset}-"]`).forEach(inp => { inp.checked = false; store.set(inp.dataset.key, false); });
-  }));
   updateLeft();
 }
 
@@ -582,6 +736,7 @@ function platoHija(m) {
          `Separá su parte antes de salar o condimentar fuerte: la sal la suma cada adulto en su plato. Cortá todo en trozos chicos` +
          (pescado ? " y revisá que el pescado no tenga espinas." : ".");
 }
+function stars(n) { return n ? "★".repeat(n) : ""; }
 function renderRecetas() {
   const cur = weekIndex(today);
   const order = [cur, 1 - cur];
@@ -606,9 +761,11 @@ function renderRecetas() {
       <div class="stack">
         <div class="row"><h2>Semana ${w + 1}</h2>${w === cur ? `<span class="tag ok">Esta semana</span>` : `<span class="sub">La que sigue</span>`}</div>
         <div class="card" style="padding-block:4px">
-          ${MENU[w].map((m, i) => `
+          ${MENU[w].map((m, i) => {
+            const nota = store.get(`nota-${w}-${i}`, {}) || {};
+            return `
             <details class="rec" id="rec-${w}-${i}" ${openRecipe === `${w}-${i}` ? "open" : ""}>
-              <summary><span class="d">${SHORT[i]}</span><span class="n">${esc(m.cena)}${m.vianda ? `<small>Vianda: ${esc(m.vianda)}</small>` : ""}</span><span class="chev" aria-hidden="true">›</span></summary>
+              <summary><span class="d">${SHORT[i]}</span><span class="n">${esc(m.cena)}${m.vianda ? `<small>Vianda: ${esc(m.vianda)}</small>` : ""}</span><span class="chev" aria-hidden="true">${nota.s ? `<span class="starsmall">${stars(nota.s)}</span> ` : ""}›</span></summary>
               <div class="recbody">
                 <p class="note">Tiempo: ${esc(m.tiempo)}.${m.nota ? " " + esc(m.nota) : ""}</p>
                 <div class="blk"><span class="label">Ingredientes</span>${list(m.ing)}</div>
@@ -616,14 +773,19 @@ function renderRecetas() {
                 <div class="blk"><span class="label">Paso a paso</span>${steps(m.pasos)}</div>
                 ${m.tupper ? `<div class="blk"><span class="label">Armado del tupper</span><p>${esc(m.tupper)}</p></div>` : ""}
                 <div class="blk"><span class="label">El plato de tu hija</span><p>${esc(platoHija(m))}</p></div>
+                <div class="blk"><span class="label">¿Qué les pareció?</span>
+                  <div class="stars" role="group" aria-label="Calificación">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-star="${w}-${i}" data-n="${n}" class="${n <= (nota.s || 0) ? "on" : ""}" aria-label="${n} de 5">★</button>`).join("")}</div>
+                  <textarea id="nota-${w}-${i}" data-nota="${w}-${i}" rows="2" placeholder="Notas: a la nena le gustó, menos sal, repetir…">${esc(nota.t || "")}</textarea>
+                  ${nota.by ? `<p class="note">Última nota de ${esc(nota.by)}.</p>` : ""}
+                </div>
               </div>
-            </details>`).join("")}
+            </details>`; }).join("")}
         </div>
       </div>`).join("")}
     <div class="stack"><h2>Desayunos y colaciones</h2>
       <div class="card" style="padding-block:4px">
         ${EXTRAS.map((x, i) => `
-          <details class="rec">
+          <details class="rec" id="extra-${i}">
             <summary><span class="d">—</span><span class="n">${esc(x.n)}<small>${esc(x.cuando)}</small></span><span class="chev" aria-hidden="true">›</span></summary>
             <div class="recbody">${steps(x.pasos)}</div>
           </details>`).join("")}
@@ -635,6 +797,108 @@ function renderRecetas() {
     openRecipe = null;
     if (el) setTimeout(() => el.scrollIntoView({ block: "start" }), 60);
   }
+}
+
+/* ---------- vista Progreso ---------- */
+function weekStart(d) { return addDays(d, -d.getDay()); }
+function chartLine(points) {
+  /* points: [{d: Date, y: kg}] ordenados. Una sola serie: sin leyenda, el título la nombra. */
+  const W = 340, H = 170, L = 38, R = 12, T = 14, B = 26;
+  const ys = points.map(p => p.y);
+  let lo = Math.floor(Math.min(...ys) - 0.5), hi = Math.ceil(Math.max(...ys) + 0.5);
+  if (hi - lo < 2) { hi = lo + 2; }
+  const t0 = points[0].d.getTime(), t1 = Math.max(points[points.length - 1].d.getTime(), t0 + 864e5);
+  const x = t => L + (W - L - R) * (t - t0) / (t1 - t0);
+  const y = v => T + (H - T - B) * (hi - v) / (hi - lo);
+  const ticks = [lo, (lo + hi) / 2, hi];
+  const path = points.map((p, i) => `${i ? "L" : "M"}${x(p.d.getTime()).toFixed(1)},${y(p.y).toFixed(1)}`).join(" ");
+  return `<div class="chart" data-chart="peso">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Peso por fecha">
+      ${ticks.map(v => `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="grid"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" class="axis">${v.toFixed(v % 1 ? 1 : 0)}</text>`).join("")}
+      <text x="${L}" y="${H - 6}" class="axis">${dm(points[0].d)}</text>
+      <text x="${W - R}" y="${H - 6}" text-anchor="end" class="axis">${dm(points[points.length - 1].d)}</text>
+      <path d="${path}" class="line"/>
+      ${points.map((p, i) => `<circle cx="${x(p.d.getTime())}" cy="${y(p.y)}" r="${i === points.length - 1 ? 5 : 4}" class="pt"/><circle cx="${x(p.d.getTime())}" cy="${y(p.y)}" r="14" class="hit" data-tip="${dm(p.d)}: ${p.y.toFixed(1)} kg"/>`).join("")}
+    </svg><div class="tip" hidden></div></div>`;
+}
+function chartBars(weeks) {
+  /* weeks: [{d: Date (domingo), v: $}] — una sola serie */
+  const W = 340, H = 160, L = 8, R = 8, T = 18, B = 24;
+  const max = Math.max(1, ...weeks.map(w => w.v));
+  const bw = (W - L - R) / weeks.length;
+  return `<div class="chart" data-chart="gasto">
+    <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gasto por semana">
+      <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" class="grid"/>
+      ${weeks.map((w, i) => {
+        const h = (H - T - B) * w.v / max;
+        const bx = L + i * bw + 3, bwid = bw - 6, by = H - B - h;
+        const r = Math.min(4, h / 2, bwid / 2);
+        const pathD = h > 0 ? `M${bx},${H - B} L${bx},${by + r} Q${bx},${by} ${bx + r},${by} L${bx + bwid - r},${by} Q${bx + bwid},${by} ${bx + bwid},${by + r} L${bx + bwid},${H - B} Z` : "";
+        return `<rect x="${L + i * bw}" y="${T}" width="${bw}" height="${H - T - B}" class="hit" data-tip="Semana del ${dm(w.d)}: ${money(w.v)}"/>
+          ${pathD ? `<path d="${pathD}" class="bar${i === weeks.length - 1 ? " cur" : ""}" pointer-events="none"/>` : ""}
+          <text x="${L + i * bw + bw / 2}" y="${H - 8}" text-anchor="middle" class="axis">${dm(w.d)}</text>`;
+      }).join("")}
+    </svg><div class="tip" hidden></div></div>`;
+}
+function dayDone(di) { return SLOTS.filter(s => store.get(`hecho-${di}-${s}`, false)).length; }
+function renderProgreso() {
+  const v = document.getElementById("v-progreso");
+  const pesos = store.keys("peso-").map(k => Object.assign({ di: k.slice(5) }, store.get(k, {}))).filter(p => p.kg).sort((a, b) => a.di < b.di ? -1 : 1);
+  const first = pesos[0], lastP = pesos[pesos.length - 1];
+  const diff = first && lastP ? lastP.kg - first.kg : 0;
+
+  /* racha: días seguidos con las 6 comidas hechas (hoy cuenta si ya está completo) */
+  let streak = 0;
+  let cur = startOfDay(today);
+  if (dayDone(iso(cur)) < 6) cur = addDays(cur, -1);
+  while (dayDone(iso(cur)) >= 6 && streak < 365) { streak++; cur = addDays(cur, -1); }
+  const days14 = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
+
+  /* gasto por semana, últimas 8 */
+  const gastos = store.keys("gasto-").map(k => Object.assign({ k, di: k.slice(6, 16) }, store.get(k, {}))).filter(g => g.monto);
+  const ws = weekStart(today);
+  const weeks = Array.from({ length: 8 }, (_, i) => ({ d: addDays(ws, (i - 7) * 7), v: 0 }));
+  gastos.forEach(g => {
+    const wk = weekStart(fromIso(g.di));
+    const w = weeks.find(x => x.d.getTime() === wk.getTime());
+    if (w) w.v += Number(g.monto);
+  });
+  const thisW = weeks[7].v, prevW = weeks[6].v;
+
+  v.innerHTML = `
+    <div class="card">
+      <h2>Peso</h2>
+      ${lastP ? `<div class="row"><span class="bignum">${lastP.kg.toFixed(1)} kg</span><span class="sub">${pesos.length > 1 ? (diff <= 0 ? `Bajaste ${Math.abs(diff).toFixed(1)} kg desde el ${dm(fromIso(first.di))}` : `Subiste ${diff.toFixed(1)} kg desde el ${dm(fromIso(first.di))}`) : "Primer registro"}</span></div>` : `<p class="note">Pesate los lunes en ayunas y anotalo acá: en unas semanas vas a ver la curva.</p>`}
+      ${pesos.length > 1 ? chartLine(pesos.map(p => ({ d: fromIso(p.di), y: Number(p.kg) }))) : ""}
+      <form id="peso-form" class="inline-form">
+        <input id="peso-fecha" type="date" value="${iso(today)}" aria-label="Fecha">
+        <input id="peso-kg" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="kg" aria-label="Peso en kg" required>
+        <input id="peso-cm" type="number" inputmode="decimal" step="0.5" min="40" max="200" placeholder="cintura cm" aria-label="Cintura en cm (opcional)">
+        <button type="submit" class="btn">Guardar</button>
+      </form>
+      ${pesos.length ? `<details class="inline-details" id="peso-tabla"><summary>Ver todos los registros (${pesos.length})</summary>
+        ${pesos.slice().reverse().map(p => `<div class="entry"><span>${dm(fromIso(p.di))}</span><span>${Number(p.kg).toFixed(1)} kg${p.cm ? ` · ${p.cm} cm` : ""}</span><button type="button" class="x" data-del="peso-${p.di}" aria-label="Borrar">✕</button></div>`).join("")}
+      </details>` : ""}
+    </div>
+
+    <div class="card">
+      <div class="row"><h2>Racha</h2><span class="sub">Días seguidos con las 6 comidas hechas</span></div>
+      <span class="bignum">${streak} ${streak === 1 ? "día" : "días"}</span>
+      <div class="grid14" role="list" aria-label="Últimos 14 días">
+        ${days14.map(d => { const n = dayDone(iso(d)); const ag = store.get("agua-" + iso(d), 0); const cam = store.get("camine-" + iso(d), false);
+          return `<div role="listitem" class="cell ${n >= 6 ? "full" : n > 0 ? "half" : ""}" title="${dm(d)}: ${n} de 6 comidas, ${ag} vasos de agua${cam ? ", caminata" : ""}"><span>${d.getDate()}</span><small>${n}/6</small>${cam ? `<i class="walk" aria-hidden="true"></i>` : ""}</div>`; }).join("")}
+      </div>
+      <p class="note">Verde: las 6 comidas hechas. Claro: algunas. El punto azul: caminaste. Se tilda en Hoy.</p>
+    </div>
+
+    <div class="card">
+      <h2>Gasto en comida</h2>
+      <div class="row"><span class="bignum">${money(thisW)}</span><span class="sub">Esta semana${prevW ? ` · la anterior ${money(prevW)}` : ""}</span></div>
+      ${gastos.length ? chartBars(weeks) : `<p class="note">Cargá lo que pagan en Compras → "¿Cuánto gastaron?".</p>`}
+      ${gastos.length ? `<details class="inline-details" id="gasto-tabla"><summary>Ver los últimos gastos</summary>
+        ${gastos.sort((a, b) => a.di < b.di ? 1 : -1).slice(0, 20).map(g => `<div class="entry"><span>${dm(fromIso(g.di))}${g.by ? ` · ${esc(g.by)}` : ""}</span><span>${money(g.monto)}</span><button type="button" class="x" data-del="${esc(g.k)}" aria-label="Borrar">✕</button></div>`).join("")}
+      </details>` : ""}
+    </div>`;
 }
 
 /* ---------- vista Góndola ---------- */
@@ -659,7 +923,18 @@ function renderProductos() {
 
 /* ---------- vista Guía ---------- */
 function renderGuia() {
+  const site = !!window.NUTRI_SITE;
   document.getElementById("v-guia").innerHTML = `
+    <div class="card"><h2>Este celular</h2>
+      <label class="label" for="me-name">Tu nombre</label>
+      <input id="me-name" type="text" value="${esc(getMe())}" placeholder="Ej. Matías" autocomplete="given-name">
+      <p class="note">Se usa en "Voy yo", en lo que anotás en "Se terminó" y en las notas de las recetas.</p>
+      ${site ? `<span class="label" style="margin-top:6px">Instalar como app</span>
+      <p class="note">Queda con su ícono en la pantalla de inicio y abre aunque no haya señal.</p>
+      <button type="button" class="btn" id="install-btn">Instalar</button>
+      <p class="note" id="install-help" hidden>En Android: menú ⋮ del navegador → "Instalar app" o "Agregar a la pantalla principal". En iPhone: botón Compartir → "Agregar a inicio".</p>
+      <button type="button" class="btn ghost" id="logout-btn">Cerrar sesión en este celular</button>` : ""}
+    </div>
     <div class="card"><h2>Tus porciones</h2>
       <table class="portions"><tbody>
         <tr><td>Carne, pollo o pescado</td><td>130 g en crudo (cena)</td></tr>
@@ -669,7 +944,7 @@ function renderGuia() {
         <tr><td>Fruta</td><td>1 grande (200 g) en almuerzo y en cena. No más de 3–4 por día</td></tr>
         <tr><td>Lácteo</td><td>1 taza de leche, 1 yogur o 50 g de queso</td></tr>
         <tr><td>Huevo</td><td>Entero, hasta 2 por semana. Claras, libres</td></tr>
-        <tr><td>Líquido</td><td>2 litros por día</td></tr>
+        <tr><td>Líquido</td><td>2 litros por día (8 vasos)</td></tr>
       </tbody></table>
     </div>
     <div class="card"><h2>Tu pareja y tu hija</h2>
@@ -693,19 +968,156 @@ function renderGuia() {
     <p class="note">Armado a partir de tus documentos de Nutri. Los ajustes por colesterol (huevo, quesos, cerdo) conviene confirmarlos con tu nutricionista.</p>`;
 }
 
+/* ---------- redibujar sin perder lo abierto ---------- */
+const VIEWS = ["hoy", "compras", "recetas", "progreso", "productos", "guia"];
+const DYN = ["hoy", "compras", "recetas", "progreso"];
+const RENDER = { hoy: renderHoy, compras: renderCompras, recetas: renderRecetas, progreso: renderProgreso, productos: renderProductos, guia: renderGuia };
+const dirty = new Set();
+function currentView() { const h = location.hash.slice(1); return VIEWS.includes(h) ? h : "hoy"; }
+function rerenderView(name) {
+  const v = document.getElementById("v-" + name);
+  const ae = document.activeElement;
+  if (ae && v.contains(ae) && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.type !== "checkbox") { dirty.add(name); return; }
+  const open = [...v.querySelectorAll("details[open][id]")].map(x => x.id);
+  RENDER[name]();
+  open.forEach(id => { const el = document.getElementById(id); if (el) el.open = true; });
+}
+function refresh(names) { (names || DYN).forEach(rerenderView); }
+function refreshOthers() { refresh(DYN.filter(n => n !== currentView())); }
+let remoteTimer = null;
+window.nutriRemoteChange = () => { clearTimeout(remoteTimer); remoteTimer = setTimeout(() => refresh(), 250); };
+document.addEventListener("focusout", () => setTimeout(() => {
+  if (!dirty.size) return;
+  const ae = document.activeElement;
+  if (ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) && ae.type !== "checkbox") return;
+  const n = [...dirty]; dirty.clear(); refresh(n);
+}, 80));
+
+/* ---------- acciones ---------- */
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.matches("input[type=checkbox][data-key]")) {
+    store.set(t.dataset.key, t.checked);
+    updateLeft();
+    if (/^(hecho|camine)-/.test(t.dataset.key) && currentView() === "hoy") rerenderView("hoy");
+    refreshOthers();
+  } else if (t.matches("select[data-swap]")) {
+    store.set("swap-" + t.dataset.swap, t.value || null);
+    t.blur(); refresh();
+  } else if (t.matches("textarea[data-nota]")) {
+    const k = "nota-" + t.dataset.nota;
+    const cur = store.get(k, {}) || {};
+    store.set(k, Object.assign({}, cur, { t: t.value.trim(), by: getMe() || cur.by || "" }));
+  } else if (t.id === "me-name") {
+    setMe(t.value); refresh();
+  }
+});
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("button, a");
+  if (!b) return;
+  if (b.dataset.day !== undefined && b.matches("[data-day]")) { selDay = +b.dataset.day; refresh(["hoy", "compras"]); return; }
+  if (b.id === "flip") { store.set("weekOffset", (store.get("weekOffset", 0) + 1) % 2); refresh(); return; }
+  if (b.matches("[data-open]")) { openRecipe = b.dataset.open; renderRecetas(); return; }
+  if (b.matches("[data-pin]")) { const k = b.dataset.pin; store.set(k, store.get(k, false) ? null : true); refresh(); return; }
+  if (b.matches("[data-del]")) {
+    const k = b.dataset.del; store.del(k);
+    if (k.startsWith("falta-")) store.del("faltaok-" + k.slice(6));
+    refresh(); return;
+  }
+  if (b.matches("[data-agua]")) {
+    const k = "agua-" + b.dataset.agua, n = +b.dataset.n, cur = store.get(k, 0);
+    store.set(k, cur === n ? n - 1 : n); refresh(); return;
+  }
+  if (b.matches("[data-quien]")) {
+    const k = "quien-" + b.dataset.quien;
+    if (!b.dataset.v) { store.set(k, null); refresh(); return; }
+    const inline = document.getElementById("me-inline");
+    if (inline && inline.value.trim()) setMe(inline.value);
+    const me = getMe();
+    if (!me) { if (inline) { inline.focus(); inline.placeholder = "Escribí tu nombre"; } return; }
+    store.set(k, me); refresh(); return;
+  }
+  if (b.matches("[data-star]")) {
+    const k = "nota-" + b.dataset.star, n = +b.dataset.n;
+    const cur = store.get(k, {}) || {};
+    store.set(k, Object.assign({}, cur, { s: cur.s === n ? 0 : n, by: getMe() || cur.by || "" }));
+    rerenderView("recetas"); return;
+  }
+  if (b.id === "borrar-comprados") {
+    faltantes().forEach(f => { if (store.get("faltaok-" + f.id, false)) { store.del("falta-" + f.id); store.del("faltaok-" + f.id); } });
+    refresh(); return;
+  }
+  if (b.matches("[data-reset]")) {
+    document.querySelectorAll(`#v-compras input[data-key^="list-${b.dataset.reset}-"]`).forEach(inp => { inp.checked = false; store.set(inp.dataset.key, false); });
+    return;
+  }
+  if (b.id === "install-btn") {
+    const p = window.nutriInstallPrompt;
+    if (p) { p.prompt(); window.nutriInstallPrompt = null; }
+    else document.getElementById("install-help").hidden = false;
+    return;
+  }
+  if (b.id === "logout-btn") {
+    try { localStorage.removeItem("nutri-auth"); sessionStorage.removeItem("nutri-auth"); } catch (err) {}
+    location.reload(); return;
+  }
+});
+
+document.addEventListener("submit", e => {
+  const f = e.target;
+  if (f.id === "falta-form") {
+    e.preventDefault();
+    const inp = document.getElementById("falta-input");
+    const t = inp.value.trim();
+    if (!t) return;
+    store.set("falta-" + rid(), { t, by: getMe(), at: Date.now() });
+    inp.value = ""; inp.blur(); refresh();
+  } else if (f.id === "gasto-form") {
+    e.preventDefault();
+    const inp = document.getElementById("gasto-monto");
+    const n = parseFloat(String(inp.value).replace(",", "."));
+    if (!(n > 0)) { inp.focus(); return; }
+    store.set(`gasto-${f.dataset.date}-${rid()}`, { monto: n, by: getMe() });
+    inp.value = ""; inp.blur(); refresh();
+  } else if (f.id === "peso-form") {
+    e.preventDefault();
+    const di = document.getElementById("peso-fecha").value || iso(today);
+    const kg = parseFloat(String(document.getElementById("peso-kg").value).replace(",", "."));
+    const cm = parseFloat(String(document.getElementById("peso-cm").value).replace(",", "."));
+    if (!(kg > 0)) { document.getElementById("peso-kg").focus(); return; }
+    store.set("peso-" + di, cm > 0 ? { kg, cm } : { kg });
+    document.activeElement && document.activeElement.blur(); refresh(["progreso"]);
+  }
+});
+
+/* Tooltip de los gráficos: al pasar o tocar un punto o una barra */
+function showTip(e) {
+  const el = e.target.closest("[data-tip]");
+  const chart = e.target.closest(".chart");
+  if (!chart) return;
+  const tip = chart.querySelector(".tip");
+  if (!el) { tip.hidden = true; return; }
+  const r = chart.getBoundingClientRect(), er = el.getBoundingClientRect();
+  tip.textContent = el.dataset.tip;
+  tip.hidden = false;
+  const left = Math.min(Math.max(er.left + er.width / 2 - r.left, 60), r.width - 60);
+  tip.style.left = left + "px";
+  tip.style.top = Math.max(er.top - r.top - 34, 0) + "px";
+}
+document.addEventListener("pointerover", showTip);
+document.addEventListener("pointerdown", showTip);
+
 /* ---------- navegación ---------- */
-const VIEWS = ["hoy", "compras", "recetas", "productos", "guia"];
 function route() {
-  const v = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "hoy";
+  const v = currentView();
   VIEWS.forEach(x => { document.getElementById("v-" + x).hidden = x !== v; });
   document.querySelectorAll("nav.tabs a").forEach(a => a.setAttribute("aria-current", a.dataset.v === v ? "page" : "false"));
-  if (v === "hoy") renderHoy();
-  if (v === "compras") renderCompras();
-  if (!document.querySelector("details.rec[open]") || v !== "recetas") window.scrollTo(0, 0);
+  if (DYN.includes(v) && !(v === "recetas" && openRecipe === null && document.querySelector("#v-recetas details[open]"))) rerenderView(v);
+  if (!(v === "recetas" && document.querySelector("#v-recetas details[open]"))) window.scrollTo(0, 0);
 }
-function renderAll() { renderHoy(); renderCompras(); renderRecetas(); renderProductos(); renderGuia(); }
-document.addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.key; if (k) { store.set(k, e.target.checked); updateLeft(); } });
 window.addEventListener("hashchange", route);
+function renderAll() { VIEWS.forEach(n => RENDER[n]()); }
 
 renderAll(); route();
 </script>
