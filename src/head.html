@@ -90,7 +90,7 @@ window.NUTRI_DB_URL = "https://nutri-familia-8fb69-default-rtdb.firebaseio.com";
     Object.keys(data).forEach(k => {
       let m = k.match(/^(?:hoy|swap|quien)-(\d{4}-\d{2}-\d{2})/);
       if (m && m[1] < cut14) { patch[k] = null; delete data[k]; return; }
-      m = k.match(/^(?:hecho|agua|camine)-(\d{4}-\d{2}-\d{2})/);
+      m = k.match(/^(?:hecho|agua|camine)-(\d{4}-\d{2}-\d{2})/) || k.match(/^p-.+?-(?:hecho|agua|camine)-(\d{4}-\d{2}-\d{2})/);
       if (m && m[1] < cut60) { patch[k] = null; delete data[k]; }
     });
     saveCache();

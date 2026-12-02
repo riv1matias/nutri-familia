@@ -90,7 +90,7 @@ window.NUTRI_DB_URL = "https://nutri-familia-8fb69-default-rtdb.firebaseio.com";
     Object.keys(data).forEach(k => {
       let m = k.match(/^(?:hoy|swap|quien)-(\d{4}-\d{2}-\d{2})/);
       if (m && m[1] < cut14) { patch[k] = null; delete data[k]; return; }
-      m = k.match(/^(?:hecho|agua|camine)-(\d{4}-\d{2}-\d{2})/);
+      m = k.match(/^(?:hecho|agua|camine)-(\d{4}-\d{2}-\d{2})/) || k.match(/^p-.+?-(?:hecho|agua|camine)-(\d{4}-\d{2}-\d{2})/);
       if (m && m[1] < cut60) { patch[k] = null; delete data[k]; }
     });
     saveCache();
@@ -642,7 +642,27 @@ const store = {
 };
 /* El nombre de quien usa este celular no se comparte */
 function getMe() { try { return localStorage.getItem("nutri-me") || ""; } catch (e) { return ""; } }
-function setMe(v) { try { localStorage.setItem("nutri-me", v.trim()); } catch (e) {} }
+function setMe(v) {
+  const n = String(v || "").trim();
+  try { localStorage.setItem("nutri-me", n); } catch (e) {}
+  if (n && slug(n)) store.set("persona-" + slug(n), n);
+}
+/* Lo personal (peso, agua, caminata, comidas hechas) se guarda por persona: p-<nombre>-... */
+function myP() { return slug(getMe()); }
+const pk = (p, rest) => `p-${p}-${rest}`;
+function personas() {
+  const list = store.keys("persona-").map(k => ({ id: k.slice(8), n: store.get(k, "") })).filter(x => x.n);
+  const me = myP();
+  if (me && !list.some(x => x.id === me)) list.unshift({ id: me, n: getMe() });
+  return list.sort((a, b) => (a.id === me ? -1 : b.id === me ? 1 : a.n.localeCompare(b.n)));
+}
+let verP = null;
+function meForm(id, title) {
+  return `<form class="inline-form me-form" data-me-form>
+    <label class="label" for="${id}" style="flex-basis:100%">${title}</label>
+    <input id="${id}" type="text" placeholder="Tu nombre" autocomplete="given-name" required>
+    <button type="submit" class="btn">Guardar</button></form>`;
+}
 
 const REF = new Date(2026, 10, 29); // domingo 29/11/2026 arranca la semana 1
 function startOfDay(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
@@ -763,8 +783,9 @@ function renderHoy() {
   const tupperHoy = weekday && prev && prev.vianda ? prev.vianda : null;
   const quien = store.get("quien-" + di, "");
   const prot = protein(mt);
-  const agua = store.get("agua-" + di, 0);
-  const hechas = SLOTS.filter(s => store.get(`hecho-${di}-${s}`, false)).length;
+  const me = getMe(), p = myP();
+  const agua = p ? store.get(pk(p, "agua-" + di), 0) : 0;
+  const hechas = p ? dayDone(p, di) : 0;
 
   const cocinar = `<details class="inline-details" id="hoy-steps"><summary>Ver el paso a paso</summary>${steps(m.pasos)}</details>
      <a class="link" href="#recetas" data-open="${m.ref}">Abrir la receta completa →</a>${swapSelect(d)}`;
@@ -821,11 +842,11 @@ function renderHoy() {
         <button type="button" class="btn ghost" id="flip">Estoy en la semana ${2 - w}</button>
       </div>
     </div>
-    <div class="card strip">
-      <div class="row"><span class="label">Agua</span><span class="sub">${agua} de 8 vasos</span></div>
-      <div class="agua" role="group" aria-label="Vasos de agua">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-agua="${di}" data-n="${n}" class="${n <= agua ? "on" : ""}" aria-label="${n} vasos" aria-pressed="${n <= agua}"></button>`).join("")}</div>
-      <div class="row"><div style="flex:1;min-width:0">${checkItem("camine-" + di, "Caminé 30 minutos")}</div><span class="sub">Comidas hechas: ${hechas} de 6</span></div>
-    </div>
+    ${p ? `<div class="card strip">
+      <div class="row"><span class="label">El día de ${esc(me)} · agua</span><span class="sub">${agua} de 8 vasos</span></div>
+      <div class="agua" role="group" aria-label="Vasos de agua">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<button type="button" data-agua="${pk(p, "agua-" + di)}" data-n="${n}" class="${n <= agua ? "on" : ""}" aria-label="${n} vasos" aria-pressed="${n <= agua}"></button>`).join("")}</div>
+      <div class="row"><div style="flex:1;min-width:0">${checkItem(pk(p, "camine-" + di), "Caminé 30 minutos")}</div><span class="sub">Comidas hechas: ${hechas} de 6</span></div>
+    </div>` : `<div class="card strip">${meForm("me-strip", "¿Quién usa este celular?")}<p class="note">Con tu nombre, el agua, la caminata, las comidas hechas y el peso quedan a tu nombre, separados de los de tu pareja.</p></div>`}
     <div class="card"><div class="tline">
       ${evs.map((e, i) => `
         <div class="ev ${i === nowIdx ? "now" : ""} ${isToday && i < nowIdx ? "past" : ""}">
@@ -835,7 +856,7 @@ function renderHoy() {
             <div class="what">${esc(e.what)}</div>
             ${e.detail ? `<div class="detail">${esc(e.detail)}</div>` : ""}
             ${e.extra || ""}
-            ${e.slot ? `<div class="hecho">${checkItem(`hecho-${di}-${e.slot}`, "Hecho")}</div>` : ""}
+            ${e.slot && p ? `<div class="hecho">${checkItem(pk(p, `hecho-${di}-${e.slot}`), "Hecho")}</div>` : ""}
           </div>
         </div>`).join("")}
     </div></div>`;
@@ -1018,18 +1039,26 @@ function chartBars(weeks) {
       }).join("")}
     </svg><div class="tip" hidden></div></div>`;
 }
-function dayDone(di) { return SLOTS.filter(s => store.get(`hecho-${di}-${s}`, false)).length; }
+function dayDone(p, di) { return SLOTS.filter(s => store.get(pk(p, `hecho-${di}-${s}`), false)).length; }
 function renderProgreso() {
   const v = document.getElementById("v-progreso");
-  const pesos = store.keys("peso-").map(k => Object.assign({ di: k.slice(5) }, store.get(k, {}))).filter(p => p.kg).sort((a, b) => a.di < b.di ? -1 : 1);
+  const gente = personas();
+  const me = myP();
+  if (!verP || !gente.some(x => x.id === verP)) verP = me || (gente[0] && gente[0].id) || null;
+  const P = verP, mine = !!P && P === me;
+  const quien = P ? (gente.find(x => x.id === P) || {}).n : "";
+  const pre = P ? pk(P, "peso-") : null;
+  const pesos = P ? store.keys(pre).map(k => Object.assign({ k, di: k.slice(pre.length) }, store.get(k, {}))).filter(p => p.kg && /^\d{4}-\d{2}-\d{2}$/.test(p.di)).sort((a, b) => a.di < b.di ? -1 : 1) : [];
   const first = pesos[0], lastP = pesos[pesos.length - 1];
   const diff = first && lastP ? lastP.kg - first.kg : 0;
 
   /* racha: días seguidos con las 6 comidas hechas (hoy cuenta si ya está completo) */
   let streak = 0;
   let cur = startOfDay(today);
-  if (dayDone(iso(cur)) < 6) cur = addDays(cur, -1);
-  while (dayDone(iso(cur)) >= 6 && streak < 365) { streak++; cur = addDays(cur, -1); }
+  if (P) {
+    if (dayDone(P, iso(cur)) < 6) cur = addDays(cur, -1);
+    while (dayDone(P, iso(cur)) >= 6 && streak < 365) { streak++; cur = addDays(cur, -1); }
+  }
   const days14 = Array.from({ length: 14 }, (_, i) => addDays(today, i - 13));
 
   /* gasto por semana, últimas 8 */
@@ -1043,31 +1072,35 @@ function renderProgreso() {
   });
   const thisW = weeks[7].v, prevW = weeks[6].v;
 
+  const verbo = mine ? ["Bajaste", "Subiste"] : ["Bajó", "Subió"];
   v.innerHTML = `
+    ${gente.length > 1 ? `<div class="days" role="group" aria-label="De quién ver el progreso">${gente.map(x => `<button type="button" data-ver="${x.id}" aria-pressed="${x.id === P}">${esc(x.n)}${x.id === me ? " (vos)" : ""}</button>`).join("")}</div>` : ""}
+    ${!me ? `<div class="card">${meForm("me-prog", "¿Quién usa este celular?")}<p class="note">Poné tu nombre para anotar tu peso y llevar tu racha. ${gente.length ? "Igual podés ver el progreso de los demás." : ""}</p></div>` : ""}
+    ${P ? `
     <div class="card">
-      <h2>Peso</h2>
-      ${lastP ? `<div class="row"><span class="bignum">${lastP.kg.toFixed(1)} kg</span><span class="sub">${pesos.length > 1 ? (diff <= 0 ? `Bajaste ${Math.abs(diff).toFixed(1)} kg desde el ${dm(fromIso(first.di))}` : `Subiste ${diff.toFixed(1)} kg desde el ${dm(fromIso(first.di))}`) : "Primer registro"}</span></div>` : `<p class="note">Pesate los lunes en ayunas y anotalo acá: en unas semanas vas a ver la curva.</p>`}
+      <h2>Peso de ${esc(quien)}</h2>
+      ${lastP ? `<div class="row"><span class="bignum">${lastP.kg.toFixed(1)} kg</span><span class="sub">${pesos.length > 1 ? (diff <= 0 ? `${verbo[0]} ${Math.abs(diff).toFixed(1)} kg desde el ${dm(fromIso(first.di))}` : `${verbo[1]} ${diff.toFixed(1)} kg desde el ${dm(fromIso(first.di))}`) : "Primer registro"}</span></div>` : `<p class="note">${mine ? "Pesate los lunes en ayunas y anotalo acá: en unas semanas vas a ver la curva." : "Todavía no anotó ningún peso."}</p>`}
       ${pesos.length > 1 ? chartLine(pesos.map(p => ({ d: fromIso(p.di), y: Number(p.kg) }))) : ""}
-      <form id="peso-form" class="inline-form">
+      ${mine ? `<form id="peso-form" class="inline-form">
         <input id="peso-fecha" type="date" value="${iso(today)}" aria-label="Fecha">
         <input id="peso-kg" type="number" inputmode="decimal" step="0.1" min="20" max="300" placeholder="kg" aria-label="Peso en kg" required>
         <input id="peso-cm" type="number" inputmode="decimal" step="0.5" min="40" max="200" placeholder="cintura cm" aria-label="Cintura en cm (opcional)">
         <button type="submit" class="btn">Guardar</button>
-      </form>
+      </form>` : ""}
       ${pesos.length ? `<details class="inline-details" id="peso-tabla"><summary>Ver todos los registros (${pesos.length})</summary>
-        ${pesos.slice().reverse().map(p => `<div class="entry"><span>${dm(fromIso(p.di))}</span><span>${Number(p.kg).toFixed(1)} kg${p.cm ? ` · ${p.cm} cm` : ""}</span><button type="button" class="x" data-del="peso-${p.di}" aria-label="Borrar">✕</button></div>`).join("")}
+        ${pesos.slice().reverse().map(p => `<div class="entry"><span>${dm(fromIso(p.di))}</span><span>${Number(p.kg).toFixed(1)} kg${p.cm ? ` · ${p.cm} cm` : ""}</span>${mine ? `<button type="button" class="x" data-del="${esc(p.k)}" aria-label="Borrar">✕</button>` : ""}</div>`).join("")}
       </details>` : ""}
     </div>
 
     <div class="card">
-      <div class="row"><h2>Racha</h2><span class="sub">Días seguidos con las 6 comidas hechas</span></div>
+      <div class="row"><h2>Racha de ${esc(quien)}</h2><span class="sub">Días seguidos con las 6 comidas hechas</span></div>
       <span class="bignum">${streak} ${streak === 1 ? "día" : "días"}</span>
       <div class="grid14" role="list" aria-label="Últimos 14 días">
-        ${days14.map(d => { const n = dayDone(iso(d)); const ag = store.get("agua-" + iso(d), 0); const cam = store.get("camine-" + iso(d), false);
+        ${days14.map(d => { const n = dayDone(P, iso(d)); const ag = store.get(pk(P, "agua-" + iso(d)), 0); const cam = store.get(pk(P, "camine-" + iso(d)), false);
           return `<div role="listitem" class="cell ${n >= 6 ? "full" : n > 0 ? "half" : ""}" title="${dm(d)}: ${n} de 6 comidas, ${ag} vasos de agua${cam ? ", caminata" : ""}"><span>${d.getDate()}</span><small>${n}/6</small>${cam ? `<i class="walk" aria-hidden="true"></i>` : ""}</div>`; }).join("")}
       </div>
-      <p class="note">Verde: las 6 comidas hechas. Claro: algunas. El punto azul: caminaste. Se tilda en Hoy.</p>
-    </div>
+      <p class="note">Verde: las 6 comidas hechas. Claro: algunas. El punto azul: caminata. Se tilda en Hoy, desde el celular de cada uno.</p>
+    </div>` : ""}
 
     <div class="card">
       <h2>Gasto en comida</h2>
@@ -1106,7 +1139,7 @@ function renderGuia() {
     <div class="card"><h2>Este celular</h2>
       <label class="label" for="me-name">Tu nombre</label>
       <input id="me-name" type="text" value="${esc(getMe())}" placeholder="Ej. Matías" autocomplete="given-name">
-      <p class="note">Se usa en "Voy yo", en lo que anotás en "Se terminó" y en las notas de las recetas.</p>
+      <p class="note">Tu peso, tu agua, tu caminata y tus comidas hechas quedan a este nombre. También se usa en "Voy yo", en "Se terminó" y en las notas de las recetas. Si lo cambiás, empezás un seguimiento nuevo.</p>
       ${site ? `<span class="label" style="margin-top:6px">Instalar como app</span>
       <p class="note">Queda con su ícono en la pantalla de inicio y abre aunque no haya señal.</p>
       <button type="button" class="btn" id="install-btn">Instalar</button>
@@ -1177,7 +1210,7 @@ document.addEventListener("change", e => {
   if (t.matches("input[type=checkbox][data-key]")) {
     store.set(t.dataset.key, t.checked);
     updateLeft();
-    if (/^(hecho|camine)-/.test(t.dataset.key) && currentView() === "hoy") rerenderView("hoy");
+    if (/^p-.+-(hecho|camine)-/.test(t.dataset.key) && currentView() === "hoy") rerenderView("hoy");
     refreshOthers();
   } else if (t.matches("select[data-swap]")) {
     store.set("swap-" + t.dataset.swap, t.value || null);
@@ -1187,7 +1220,7 @@ document.addEventListener("change", e => {
     const cur = store.get(k, {}) || {};
     store.set(k, Object.assign({}, cur, { t: t.value.trim(), by: getMe() || cur.by || "" }));
   } else if (t.id === "me-name") {
-    setMe(t.value); refresh();
+    setMe(t.value); verP = null; refresh();
   }
 });
 
@@ -1197,6 +1230,7 @@ document.addEventListener("click", e => {
   if (b.dataset.day !== undefined && b.matches("[data-day]")) { selDay = +b.dataset.day; refresh(["hoy", "compras"]); return; }
   if (b.id === "flip") { store.set("weekOffset", (store.get("weekOffset", 0) + 1) % 2); refresh(); return; }
   if (b.matches("[data-open]")) { openRecipe = b.dataset.open; renderRecetas(); return; }
+  if (b.matches("[data-ver]")) { verP = b.dataset.ver; rerenderView("progreso"); return; }
   if (b.matches("[data-pin]")) { const k = b.dataset.pin; store.set(k, store.get(k, false) ? null : true); refresh(); return; }
   if (b.matches("[data-del]")) {
     const k = b.dataset.del; store.del(k);
@@ -1204,7 +1238,7 @@ document.addEventListener("click", e => {
     refresh(); return;
   }
   if (b.matches("[data-agua]")) {
-    const k = "agua-" + b.dataset.agua, n = +b.dataset.n, cur = store.get(k, 0);
+    const k = b.dataset.agua, n = +b.dataset.n, cur = store.get(k, 0);
     store.set(k, cur === n ? n - 1 : n); refresh(); return;
   }
   if (b.matches("[data-quien]")) {
@@ -1258,13 +1292,19 @@ document.addEventListener("submit", e => {
     if (!(n > 0)) { inp.focus(); return; }
     store.set(`gasto-${f.dataset.date}-${rid()}`, { monto: n, by: getMe() });
     inp.value = ""; inp.blur(); refresh();
+  } else if (f.matches("[data-me-form]")) {
+    e.preventDefault();
+    const inp = f.querySelector("input");
+    if (!inp.value.trim() || !slug(inp.value)) { inp.focus(); return; }
+    setMe(inp.value); inp.blur(); verP = null; refresh(); renderGuia();
   } else if (f.id === "peso-form") {
     e.preventDefault();
     const di = document.getElementById("peso-fecha").value || iso(today);
     const kg = parseFloat(String(document.getElementById("peso-kg").value).replace(",", "."));
     const cm = parseFloat(String(document.getElementById("peso-cm").value).replace(",", "."));
     if (!(kg > 0)) { document.getElementById("peso-kg").focus(); return; }
-    store.set("peso-" + di, cm > 0 ? { kg, cm } : { kg });
+    if (!myP()) return;
+    store.set(pk(myP(), "peso-" + di), cm > 0 ? { kg, cm } : { kg });
     document.activeElement && document.activeElement.blur(); refresh(["progreso"]);
   }
 });
@@ -1297,6 +1337,8 @@ function route() {
 window.addEventListener("hashchange", route);
 function renderAll() { VIEWS.forEach(n => RENDER[n]()); }
 
+/* Que el otro celular conozca este nombre (para elegirlo en Progreso) */
+if (getMe() && store.get("persona-" + myP(), "") !== getMe()) setMe(getMe());
 renderAll(); route();
 </script>
 
