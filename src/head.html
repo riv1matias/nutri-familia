@@ -10,6 +10,9 @@
 body { margin: 0; }
 img { max-width: 100%; }
 [hidden] { display: none !important; }
+@keyframes nutri-flash { from { background: var(--accent-soft); } to { background: transparent; } }
+.check.flash { animation: nutri-flash 1.4s ease-out; border-radius: 8px; }
+@media (prefers-reduced-motion: reduce) { .check.flash { animation: none; } }
 </style>
 <script>
 /* Datos compartidos entre los celulares de la familia.
@@ -38,6 +41,60 @@ window.NUTRI_DB_URL = "https://nutri-familia-8fb69-default-rtdb.firebaseio.com";
     if (prevWeek !== data.weekOffset) renderRecetas();
   }
 
+  /* Aplica un cambio que vino de otro celular sin redibujar toda la pantalla */
+  function applyRemote(key, value) {
+    const cur = Object.prototype.hasOwnProperty.call(data, key) ? data[key] : null;
+    if (JSON.stringify(cur) === JSON.stringify(value)) return false;
+    if (Object.prototype.hasOwnProperty.call(pending, key)) return false; /* gana lo que se tildó acá y todavía no se subió */
+    if (value === null) delete data[key]; else data[key] = value;
+    if (key === "weekOffset") { if (typeof renderAll === "function") renderAll(); return true; }
+    document.querySelectorAll(`input[data-key="${key}"]`).forEach(inp => {
+      inp.checked = !!value;
+      const row = inp.closest(".check");
+      if (row) { row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash"); }
+    });
+    if (typeof updateLeft === "function") updateLeft();
+    const hoy = document.getElementById("v-hoy");
+    if (hoy && !hoy.querySelector("details[open]") && typeof renderHoy === "function") renderHoy();
+    return true;
+  }
+
+  /* Tiempo real: Firebase avisa cada cambio por un stream (EventSource) */
+  let live = false;
+  function startStream() {
+    if (!("EventSource" in window)) return;
+    const es = new EventSource(ENDPOINT);
+    const handle = (e, merge) => {
+      let msg; try { msg = JSON.parse(e.data); } catch (err) { return; }
+      if (!msg) return;
+      const path = (msg.path || "/").replace(/^\/+/, "");
+      let changed = false;
+      if (!path) {
+        const incoming = msg.data || {};
+        if (merge) {
+          Object.keys(incoming).forEach(k => { changed = applyRemote(k, incoming[k]) || changed; });
+        } else {
+          const prevWeek = data.weekOffset;
+          const keys = new Set([...Object.keys(data), ...Object.keys(incoming)]);
+          keys.forEach(k => { if (!Object.prototype.hasOwnProperty.call(pending, k)) { const v = Object.prototype.hasOwnProperty.call(incoming, k) ? incoming[k] : null; if (v === null) delete data[k]; else data[k] = v; } });
+          rerender(prevWeek);
+          changed = true;
+        }
+      } else {
+        const key = path.split("/")[0];
+        changed = applyRemote(key, path.includes("/") ? data[key] : msg.data);
+      }
+      if (changed) { last = JSON.stringify(data); saveCache(); }
+      live = true;
+      setState("· en vivo");
+    };
+    es.addEventListener("put", e => handle(e, false));
+    es.addEventListener("patch", e => handle(e, true));
+    es.addEventListener("open", () => { live = true; setState("· en vivo"); });
+    es.addEventListener("error", () => { live = false; setState("· reconectando"); });
+    es.addEventListener("cancel", () => { live = false; es.close(); });
+  }
+
   async function pull() {
     if (Object.keys(pending).length) return;
     try {
@@ -46,7 +103,7 @@ window.NUTRI_DB_URL = "https://nutri-familia-8fb69-default-rtdb.firebaseio.com";
       const remote = (await r.json()) || {};
       const s = JSON.stringify(remote);
       const prevWeek = data.weekOffset;
-      setState("· compartido");
+      if (!live) setState("· compartido");
       if (s !== last) { data = remote; last = s; saveCache(); rerender(prevWeek); }
     } catch (e) { setState("· sin conexión"); }
   }
@@ -64,7 +121,7 @@ window.NUTRI_DB_URL = "https://nutri-familia-8fb69-default-rtdb.firebaseio.com";
       if (!r.ok) throw new Error(r.status);
       last = JSON.stringify(data);
       saveCache();
-      setState("· compartido");
+      setState(live ? "· en vivo" : "· compartido");
     } catch (e) {
       pending = Object.assign(patch, pending);
       setState("· sin conexión, reintentando");
@@ -78,8 +135,9 @@ window.NUTRI_DB_URL = "https://nutri-familia-8fb69-default-rtdb.firebaseio.com";
     set(k, v) { data[k] = v; pending[k] = v; saveCache(); clearTimeout(timer); timer = setTimeout(push, 400); }
   };
 
-  document.addEventListener("DOMContentLoaded", () => { setState("· conectando"); pull(); });
-  setInterval(() => { if (document.visibilityState === "visible") pull(); }, 15000);
+  document.addEventListener("DOMContentLoaded", () => { setState("· conectando"); startStream(); if (!("EventSource" in window)) pull(); });
+  /* Respaldo: si el stream se cae, igual se actualiza cada 30 s */
+  setInterval(() => { if (document.visibilityState === "visible" && !live) pull(); }, 30000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") pull(); });
 })();
 </script>
