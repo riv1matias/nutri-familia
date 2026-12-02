@@ -394,6 +394,17 @@ a.btn { text-decoration: none; display: inline-flex; align-items: center; flex: 
 .cook-pill.done { background: var(--buy); }
 @media (prefers-reduced-motion: no-preference) { .timer.done, .cook-pill.done { animation: nutri-pulse 1s ease-in-out infinite; } }
 @keyframes nutri-pulse { 50% { opacity: 0.7; } }
+.cook-lead { font-size: 1.05rem; margin: 0; }
+.cook-title { font-family: var(--font-display); font-size: 1.45rem; font-weight: 750; margin: 0; }
+.cook-lines { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 10px; font-size: 1.12rem; line-height: 1.45; }
+.cook-lines li.mientras { list-style: none; margin-left: -1.2rem; background: var(--ice-soft); border-radius: 10px; padding: 8px 12px; }
+.cook .check { padding-block: 8px; font-size: 1rem; }
+.cook .blk { display: flex; flex-direction: column; gap: 2px; }
+.btn.tim { background: var(--tup-soft); color: var(--tup); border-color: transparent; font-size: 0.95rem; padding: 9px 14px; }
+.cook-other input { flex: 0 0 76px; width: 76px; font: inherit; font-size: 16px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--fg); }
+ol.guia { margin: 0; padding-left: 1.2rem; display: flex; flex-direction: column; gap: 10px; }
+ol.guia > li::marker { color: var(--accent); font-weight: 600; }
+ol.guia ul.plain { margin-top: 4px; font-size: 0.92rem; }
 </style>
 
 <div class="wrap">
@@ -575,6 +586,439 @@ const MENU = [
       tupper: null, freezer: "el pollo" }
   ]
 ];
+
+/* Guías del modo cocina: primero todos los cortes, sin fuego; después la cocción en el orden más eficiente.
+   ya = lo que se puede haber adelantado a la tarde [id, texto].
+   Cada paso: t = título, l = renglones, tm = temporizadores [minutos, nombre], c = condición del paso.
+   Un renglón puede ser texto o [condición, texto]. Condición "x": solo si adelantaron x. "!x": solo si no. */
+const GUIAS = {
+  "0-0": { ya: [["cortes", "Ya corté las verduras y las papas"]], p: [
+    { t: "Horno y cortes, sin fuego", l: [
+      "Prendé el horno a 220 °C: tarda unos 10 min en calentar y mientras cortás no se quema nada.",
+      ["!cortes", "Papas y batata peladas, en cubos de 2 cm. Lavalas, secalas con un repasador y a la fuente 2."],
+      ["cortes", "Escurrí las papas y la batata que dejaste en agua, secalas bien y a la fuente 2."],
+      ["!cortes", "Calabaza pelada en trozos de 3 cm, las 2 cebollas en gajos y los morrones en tiras anchas: a la fuente 1."],
+      ["cortes", "La calabaza, la cebolla y el morrón que cortaste: a la fuente 1."],
+      "Pechugas en tiras gruesas, de 3 cm. En un bowl con 1 diente de ajo picado, el jugo de ½ limón, orégano y sal.",
+      ["!cortes", "Repollo y 2 zanahorias rallados en un bowl, sin aderezar."]
+    ], tm: [[10, "horno caliente"]] },
+    { t: "Armar las fuentes y al horno", l: [
+      "Fuente 1: sumá el pollo a las verduras con 1 cda de aceite y mezclá con las manos.",
+      "Fuente 2: papas y batata con 1 cda de aceite, romero y sal.",
+      "Las dos al horno.",
+      "Mientras tanto: un puñado grande de la ensalada de repollo al compartimento chico del tupper, sin aderezo. Lavá lo que usaste."
+    ], tm: [[20, "horno · dar vuelta"]] },
+    { t: "Dar vuelta", l: [
+      "Cuando suene: revolvé las papas y dá vuelta el pollo.",
+      "Mientras tanto: aderezá la ensalada de la cena con limón o vinagre y 1 cda de aceite, y poné la mesa."
+    ], tm: [[15, "horno · terminar"]] },
+    { t: "Controlar y servir", l: [
+      "Pinchá una papa: tiene que entrar fácil. Abrí un trozo de pollo: blanco por dentro, sin nada rosado. Si falta, 5 min más.",
+      "Para tu hija: pollo, verduras y una papa, en trozos chicos.",
+      "Tu porción de papa y batata (un plato playo) al tupper, del lado grande. Dejalo destapado en la mesada.",
+      "A comer."
+    ], tm: [[20, "enfriar el tupper"]] }
+  ]},
+
+  "0-1": { ya: [["arroz", "Ya hice el arroz yamaní"], ["cortes", "Ya corté las verduras"]], p: [
+    { t: "Agua para el arroz", c: "!arroz", l: [
+      "Olla con 2½ tazas de agua, tapada, a fuego fuerte. Es agua sola: no se quema nada mientras cortás.",
+      "Mientras hierve, lavá 100 g de arroz yamaní en un colador.",
+      "Cuando hierva: el arroz, fuego bajo y tapado."
+    ], tm: [[40, "arroz yamaní"]] },
+    { t: "Horno y cortes, sin fuego", l: [
+      "Prendé el horno a 200 °C.",
+      ["!cortes", "Brócoli y coliflor en ramitos: al bowl 1."],
+      ["!cortes", "Cebolla en pluma, zanahoria y zapallito en bastoncitos: al bowl 2."],
+      "Ajo y perejil picados juntos. Exprimí el limón.",
+      "Merluza en una fuente aceitada, con el ajo y perejil por arriba, el jugo de limón y sal."
+    ] },
+    { t: "Salteado de la vianda", l: [
+      "Sartén a fuego medio con 1 cdita de aceite. A los 30 segundos, el bowl 2.",
+      "Revolvé cada tanto. Cuando suene, apagá y dejalo en la sartén.",
+      ["arroz", "Al final sumale el arroz que hiciste a la tarde y revolvé 2 min más."]
+    ], tm: [[8, "salteado"]] },
+    { t: "Merluza al horno", l: [
+      "La fuente de merluza al horno.",
+      "Mientras tanto: olla con agua y sal, tapada, a hervir para el brócoli. Poné la mesa."
+    ], tm: [[18, "merluza"]] },
+    { t: "Brócoli y coliflor", l: [
+      "Cuando hierva el agua: el bowl 1.",
+      "La merluza está lista cuando se separa en lajas con un tenedor."
+    ], tm: [[7, "brócoli"]] },
+    { t: "Servir", l: [
+      "Escurrí el brócoli y la coliflor.",
+      "Para tu hija: merluza revisando bien que no tenga espinas, brócoli y una cucharada de arroz.",
+      ["!arroz", "Cuando suene el arroz, escurrilo si quedó agua. Una cucharada grande para tu hija; el resto, a la sartén del salteado, 2 min a fuego medio."],
+      "Tu arroz con verduras al tupper, del lado grande; del otro, el brócoli que sobre o un tomate. Destapado en la mesada.",
+      "A comer."
+    ], tm: [[20, "enfriar el tupper"]] }
+  ]},
+
+  "0-2": { ya: [["guiso", "Ya hice el guiso de lentejas"], ["ensalada", "Ya lavé la lechuga y rallé la zanahoria"]], p: [
+    { t: "Cortes, sin fuego", l: [
+      ["!guiso", "Cebolla y morrón picados chicos, de 1 cm: al bowl 1."],
+      ["!guiso", "Calabaza y 1 zanahoria peladas, en cubos de 1 cm: al bowl 2."],
+      ["!guiso", "½ paquete de lentejas enjuagado en el colador: que escurra ahí."],
+      ["!guiso", "En una taza: ½ de tomate triturado y ½ de agua."],
+      ["!ensalada", "La lechuga en un bowl con agua fría."],
+      "Los bifes secos con papel de cocina, en un plato y sin sal."
+    ] },
+    { t: "Sofrito", c: "!guiso", l: [
+      "Olla a fuego medio con 1 cdita de aceite. A los 30 segundos, sin que humee, el bowl 1.",
+      "Revolvé cada tanto. No hay nada para cortar: solo vigilá."
+    ], tm: [[5, "sofrito"]] },
+    { t: "Guiso", c: "!guiso", l: [
+      "Cuando suene: el bowl 2 y la taza de tomate con agua. Tapá y bajá a fuego medio-bajo.",
+      ["!ensalada", "Mientras tanto, como el guiso no necesita atención: escurrí y cortá la lechuga, cortá los tomates en gajos y rallá 2 zanahorias. A la ensaladera, sin aderezo."],
+      ["ensalada", "Mientras tanto: tomates en gajos a la ensaladera con la lechuga y la zanahoria."],
+      "Un tomate va aparte, para el tupper."
+    ], tm: [[10, "guiso"]] },
+    { t: "Lentejas y plancha", c: "!guiso", l: [
+      "Cuando suene: las lentejas con sal y orégano. Revolvé y tapá.",
+      "Plancha o sartén a fuego máximo, vacía.",
+      "Mientras tanto: poné la mesa con aceite y vinagre y dejá el tupper abierto a mano."
+    ], tm: [[10, "lentejas"], [4, "plancha caliente"]] },
+    { t: "Ensalada y plancha", c: "guiso", l: [
+      "Plancha o sartén a fuego máximo, vacía.",
+      ["!ensalada", "Mientras calienta: escurrí y cortá la lechuga, tomates en gajos y 2 zanahorias ralladas. A la ensaladera, sin aderezo."],
+      ["ensalada", "Mientras calienta: tomates en gajos a la ensaladera."],
+      "El guiso que hiciste, al tupper; un tomate del otro lado."
+    ], tm: [[4, "plancha caliente"]] },
+    { t: "Bifes, primer lado", l: [
+      "Con la plancha bien caliente, los bifes. No los muevas."
+    ], tm: [[3, "bifes · primer lado"]] },
+    { t: "Bifes, vuelta", l: [
+      "Dalos vuelta: 3 min, o 4 si los quieren más cocidos.",
+      ["!guiso", "Las lentejas terminan casi al mismo tiempo: apagá el guiso cuando suene."]
+    ], tm: [[3, "bifes · segundo lado"]] },
+    { t: "Servir", l: [
+      "Bifes al plato. Antes de salar, cortá en tiritas finas la porción de tu hija. Después, sal para los adultos.",
+      ["!guiso", "El guiso de un lado del tupper y el tomate del otro, destapado en la mesada."],
+      "A comer."
+    ], tm: [[20, "enfriar el tupper"]] }
+  ]},
+
+  "0-3": { ya: [["zapallitos", "Ya herví y vacié los zapallitos"], ["quinoa", "Ya hice la quinoa"]], p: [
+    { t: "Agua y cortes, sin aceite", l: [
+      ["!zapallitos", "Olla grande con agua y sal, tapada, a fuego fuerte: es para los zapallitos y solo hierve."],
+      ["!quinoa", "Olla chica con 200 ml de agua, tapada, a fuego fuerte: para la quinoa."],
+      "Mientras hierven: picá 1½ cebollas. Una al bowl 1 (relleno) y la mitad al bowl 2 (quinoa).",
+      "Queso cremoso light en 6 tiritas. Separá 2 claras en una taza. Abrí y escurrí bien las 2 latas de atún.",
+      ["!quinoa", "100 g de quinoa en un colador, enjuagada frotando con los dedos: le saca el amargor."],
+      "Tomates de la ensalada en rodajas, con orégano. Los cherry, lavados, al compartimento chico del tupper."
+    ] },
+    { t: "Zapallitos y quinoa al agua", l: [
+      ["!zapallitos", "Cuando hierva la olla grande: los zapallitos enteros."],
+      ["!quinoa", "Cuando hierva la olla chica: la quinoa, fuego bajo y tapada."],
+      "Prendé el horno a 200 °C."
+    ], tm: [[8, "zapallitos"], [15, "quinoa"]] },
+    { t: "Vaciar los zapallitos", c: "!zapallitos", l: [
+      "Cuando suenen: sacalos con espumadera y pasalos 2 min por agua fría para poder agarrarlos.",
+      "Cortales una tapa, o al medio, y vacialos con una cuchara dejando 1 cm de pared. Picá la pulpa."
+    ] },
+    { t: "Relleno", l: [
+      "Sartén a fuego medio con 1 cdita de aceite. A los 30 segundos, la cebolla del bowl 1.",
+      "Cuando suene: la pulpa picada, 3 min más. Apagá.",
+      "Fuera del fuego: el atún y las 2 claras. Mezclá bien."
+    ], tm: [[5, "cebolla"], [3, "pulpa"]] },
+    { t: "Gratinar", l: [
+      "Rellená las cáscaras, una tirita de queso arriba de cada una, en una fuente aceitada. Al horno.",
+      "Mientras tanto, en la misma sartén sin lavar: 1 cdita de aceite, la cebolla del bowl 2 y ½ bolsa de espinaca congelada, 5 min revolviendo.",
+      ["!quinoa", "Cuando suene la quinoa, apagala y dejala tapada."],
+      "Mezclá la quinoa con la espinaca."
+    ], tm: [[15, "gratinar"], [5, "espinaca"]] },
+    { t: "Servir", l: [
+      "Para tu hija: un zapallito cortado en trozos, revisando el atún, y una cucharada de quinoa.",
+      "Tu quinoa con espinaca al tupper, del lado grande; los cherry ya están del otro lado y no se calientan. Destapado en la mesada.",
+      "A comer, con la ensalada de tomate."
+    ], tm: [[20, "enfriar el tupper"]] }
+  ]},
+
+  "0-4": { ya: [["arroz", "Ya hice el arroz integral"], ["cortes", "Ya corté las verduras"]], p: [
+    { t: "Agua para el arroz", c: "!arroz", l: [
+      "Olla con 2½ tazas de agua, tapada, a fuego fuerte. Agua sola: no se quema nada mientras cortás.",
+      "Cuando hierva: 100 g de arroz integral, fuego bajo y tapado."
+    ], tm: [[35, "arroz integral"]] },
+    { t: "Cortes, sin fuego", l: [
+      ["!cortes", "Zanahorias en bastones finos y brócoli en ramitos chicos: al bowl 1 (lo duro)."],
+      ["!cortes", "Morrones en tiras y cebollas en pluma: al bowl 2 (lo blando)."],
+      "Pollo en tiras finas, con sal y 2 dientes de ajo picados.",
+      "Jengibre rallado, si usan.",
+      ["!arroz", "Si te sobra tiempo, poné la mesa: el wok arranca cuando al arroz le falten unos 15 min."]
+    ] },
+    { t: "Lo duro al wok", l: [
+      "Wok o sartén grande a fuego fuerte con 1 cda de aceite. Cuando esté bien caliente, más o menos 1 min, el bowl 1.",
+      "Revolvé todo el tiempo."
+    ], tm: [[4, "zanahoria y brócoli"]] },
+    { t: "Lo blando", l: [
+      "Cuando suene: el bowl 2. Que quede crocante.",
+      "Al terminar, pasá todas las verduras a un bowl. Tu porción para la vianda es un plato hondo."
+    ], tm: [[3, "morrón y cebolla"]] },
+    { t: "Pollo", l: [
+      "En el mismo wok, a fuego fuerte y con un chorrito de aceite si hace falta: el pollo, revolviendo hasta que dore."
+    ], tm: [[7, "pollo"]] },
+    { t: "Juntar y servir", l: [
+      "Volvé el resto de las verduras al wok con el jengibre y 2 cdas de agua, 1 min. Apagá.",
+      ["!arroz", "Cuando suene el arroz: 2/3 mezclado con tus verduras al tupper; el otro tercio, para tu hija."],
+      ["arroz", "Tu arroz mezclado con tus verduras al tupper. Lo de tu hija, 1 min en el micro."],
+      "Para tu hija: pollo y verduras en trozos chicos, con su arroz.",
+      "Tupper destapado en la mesada. A comer."
+    ], tm: [[20, "enfriar el tupper"]] }
+  ]},
+
+  "0-5": { ya: [["cortes", "Ya pelé y corté la calabaza y la zanahoria"], ["provenzal", "Ya tengo la provenzal hecha"]], p: [
+    { t: "Cortes, sin fuego", l: [
+      "Olla con agua y sal, tapada, a hervir. Agua sola: no se quema nada.",
+      ["!cortes", "Calabaza pelada en cubos de 3 cm y zanahorias en rodajas finas, así se cocinan al mismo tiempo."],
+      ["!provenzal", "Provenzal: 3 dientes de ajo y perejil picados juntos."],
+      "Merluza seca con papel de cocina, con sal."
+    ] },
+    { t: "Puré", l: [
+      "Cuando hierva: calabaza y zanahoria.",
+      "Mientras tanto, poné la mesa."
+    ], tm: [[15, "puré"]] },
+    { t: "Merluza, primer lado", l: [
+      "Cuando al puré le falten unos 8 min: sartén a fuego medio con unas gotas de aceite. A los 30 segundos, la merluza."
+    ], tm: [[4, "merluza · primer lado"]] },
+    { t: "Merluza, vuelta", l: [
+      "Dala vuelta con espátula.",
+      "Sacá la porción de tu hija antes de la provenzal: el ajo crudo le puede resultar fuerte.",
+      "Al final, la provenzal por arriba y 1 min más."
+    ], tm: [[3, "merluza · segundo lado"]] },
+    { t: "Puré y servir", l: [
+      "Escurrí y pisá con nuez moscada y sal. Si lo querés más cremoso, un chorrito de leche descremada; nada de manteca.",
+      "Para tu hija: revisá bien que la merluza no tenga espinas.",
+      "A comer. Hoy no hay tupper."
+    ] }
+  ]},
+
+  "0-6": { ya: [["vacio", "Ya le saqué la grasa al vacío"]], p: [
+    { t: "Preparar el vacío, sin fuego", l: [
+      "Prendé el horno a 180 °C.",
+      ["!vacio", "Sacale la grasa visible al vacío con un cuchillo filoso."],
+      "Salalo. En una fuente con ½ taza de agua, tapado con papel aluminio."
+    ] },
+    { t: "Horno tapado", l: [
+      "Al horno.",
+      "Mientras tanto: la papa de tu hija pelada en cubos de 2 cm. Ensalada de lechuga, tomate y cebolla en pluma fina, sin aderezo. Poné la mesa."
+    ], tm: [[40, "vacío tapado"]] },
+    { t: "Dorar el primer lado", l: [
+      "Cuando suene: destapá, subí a 220 °C, dá vuelta el vacío y sumá la papa a la fuente."
+    ], tm: [[10, "vacío · primer lado"]] },
+    { t: "Dorar el otro lado", l: [
+      "Dalo vuelta y revolvé la papa."
+    ], tm: [[10, "vacío · segundo lado"]] },
+    { t: "Servir", l: [
+      "Dejalo reposar 5 min y cortalo en contra de la fibra.",
+      "Para tu hija: tiritas finas con su papa.",
+      "Si es tu momento libre de la semana: o plato principal o postre, no las dos cosas."
+    ] }
+  ]},
+
+  "1-0": { ya: [["garbanzos", "Ya hice la vianda de garbanzos"], ["repollitos", "Ya limpié los repollitos"]], p: [
+    { t: "Horno y cortes, sin fuego", l: [
+      "Prendé el horno a 200 °C.",
+      "Carré sin la grasa visible, con sal, romero y 1 diente de ajo picado. A la fuente.",
+      "Manzanas en gajos, sin semillas, y 2½ cebollas en gajos: a la fuente con el carré.",
+      ["!repollitos", "Repollitos: cortales la base, sacales las hojas feas y cortalos al medio. Al bowl 1."],
+      ["!garbanzos", "Para la vianda: ½ cebolla picada (bowl 2), 1 tomate en cubos (bowl 3) y ½ paquete de garbanzos enjuagado en el colador."]
+    ] },
+    { t: "Carré al horno", l: [
+      "1 cda de aceite sobre la fuente, mezclá y al horno."
+    ], tm: [[20, "carré · sumar repollitos"]] },
+    { t: "Vianda de garbanzos, mientras", c: "!garbanzos", l: [
+      "Sartén a fuego medio con 1 cdita de aceite. A los 30 segundos, la cebolla: 4 min.",
+      "La espinaca congelada (½ bolsa): 5 min.",
+      "El tomate: 2 min. Los garbanzos y sal: 3 min más. Apagá.",
+      "Al tupper, del lado grande, destapado. Del otro lado, zanahoria rallada o tomate."
+    ], tm: [[4, "cebolla"], [5, "espinaca"], [2, "tomate"], [3, "garbanzos"]] },
+    { t: "Repollitos", l: [
+      "Cuando suene el horno: los repollitos a la fuente. Revolvé.",
+      "Mientras tanto, poné la mesa."
+    ], tm: [[20, "carré · terminar"]] },
+    { t: "Servir", l: [
+      "El carré está listo cuando el jugo sale transparente, sin rosado. Dejalo reposar 5 min y cortalo en rodajas.",
+      "Para tu hija: trozos chicos con manzana asada.",
+      ["garbanzos", "Tu vianda ya está hecha: pasala al tupper."],
+      "A comer."
+    ], tm: [[20, "enfriar el tupper"]] }
+  ]},
+
+  "1-1": { ya: [["arroz", "Ya hice el arroz yamaní"], ["cortes", "Ya corté tomate, cebolla y morrón"], ["zanahoria", "Ya herví la zanahoria"]], p: [
+    { t: "Agua para el arroz", c: "!arroz", l: [
+      "Olla con 1¾ tazas de agua, tapada, a fuego fuerte. Agua sola: no se quema nada mientras cortás.",
+      "Mientras hierve, lavá 70 g de arroz yamaní.",
+      "Cuando hierva: el arroz, fuego bajo y tapado."
+    ], tm: [[40, "arroz yamaní"]] },
+    { t: "Horno y cortes, sin fuego", l: [
+      "Prendé el horno a 200 °C.",
+      ["!cortes", "Tomates, cebolla y morrón en rodajas finas."],
+      ["!zanahoria", "1 zanahoria en cubos chicos: al bowl de la vianda."],
+      "Choclo y arvejas escurridos, ½ lata de cada uno, al bowl de la vianda.",
+      "Ensalada: lechuga lavada y cortada y 2 zanahorias ralladas, sin aderezo.",
+      "Un rectángulo de papel aluminio por filet."
+    ] },
+    { t: "Zanahoria de la vianda", c: "!zanahoria", l: [
+      "Olla chica con agua a hervir. Cuando hierva, la zanahoria en cubos. Después, escurrila al bowl de la vianda."
+    ], tm: [[8, "zanahoria"]] },
+    { t: "Armar los paquetes", l: [
+      "Sobre cada papel: rodajas de cebolla, el filet, tomate y morrón arriba, sal y unas gotas de limón y de aceite. Cerralo bien, como un paquete.",
+      ["!arroz", "Al horno cuando al arroz le falten unos 20 min."],
+      ["arroz", "Al horno."],
+      "Mientras tanto, poné la mesa."
+    ], tm: [[20, "papillotes"]] },
+    { t: "Servir", l: [
+      "Abrí los paquetes con cuidado: sale vapor.",
+      "Para tu hija: revisá bien que no tenga espinas.",
+      ["!arroz", "Cuando suene el arroz: una cucharada para tu hija y el resto mezclado con el bowl de la vianda y 1 cdita de aceite."],
+      ["arroz", "Tu arroz mezclado con el bowl de la vianda y 1 cdita de aceite. Una cucharada para tu hija, 1 min en el micro."],
+      "Al tupper; del otro lado, lechuga sin aderezo. Destapado en la mesada.",
+      "A comer."
+    ], tm: [[20, "enfriar el tupper"]] }
+  ]},
+
+  "1-2": { ya: [["estofado", "Ya hice el estofado y las lentejas"], ["cortes", "Ya corté la carne y las verduras"]], p: [
+    { t: "Cortes, sin fuego", c: "!estofado", l: [
+      ["!cortes", "Cebollas y morrones picados: al bowl 1."],
+      ["!cortes", "Calabaza y zanahorias en cubos de 1,5 cm: al bowl 2."],
+      ["!cortes", "Carne en cubos de 3 cm, sin grasa visible: a un plato."],
+      "½ paquete de lentejas enjuagado en el colador.",
+      "En una jarra: ½ caja de tomate triturado y 1 taza de agua."
+    ] },
+    { t: "Base", c: "!estofado", l: [
+      "Olla grande a fuego medio con 1 cda de aceite. A los 30 segundos, el bowl 1."
+    ], tm: [[5, "sofrito"]] },
+    { t: "Verduras", c: "!estofado", l: [
+      "Cuando suene: el bowl 2, la jarra de tomate y laurel."
+    ], tm: [[5, "verduras"]] },
+    { t: "Separar y cocinar", c: "!estofado", l: [
+      "Pasá un tercio de la olla a una olla chica con las lentejas y sal. Tapada, fuego bajo.",
+      "En la olla grande, la carne con sal. Tapada, fuego bajo.",
+      "Revisá cada 10 min: si se seca, un poco de agua."
+    ], tm: [[15, "lentejas"], [35, "estofado"]] },
+    { t: "Vianda", c: "!estofado", l: [
+      "Cuando suenen las lentejas: apagalas y al tupper, destapado. Del otro lado, tomate o zanahoria cruda.",
+      "Mientras sigue el estofado, poné la mesa."
+    ], tm: [[20, "enfriar el tupper"]] },
+    { t: "Calentar", c: "estofado", l: [
+      "Estofado en una olla, tapado, a fuego bajo, revolviendo. Si se secó, un chorrito de agua.",
+      "Las lentejas, directo al tupper. Del otro lado, tomate o zanahoria cruda.",
+      "Mientras tanto, poné la mesa."
+    ], tm: [[10, "calentar estofado"]] },
+    { t: "Servir", l: [
+      "La carne tiene que cortarse con el tenedor; si no, 10 min más. Sacá el laurel.",
+      "Para tu hija: cubos cortados más chicos.",
+      "A comer."
+    ] }
+  ]},
+
+  "1-3": { ya: [["quinoa", "Ya hice la ensalada de quinoa"]], p: [
+    { t: "Agua y cortes, sin aceite", l: [
+      ["!quinoa", "Olla chica con 200 ml de agua, tapada, a fuego fuerte: solo hierve."],
+      ["!quinoa", "Mientras hierve: 100 g de quinoa enjuagada en colador, frotando. Para la vianda: 1 tomate y ½ pepino en cubos y el verdeo picado, al bowl de la vianda."],
+      "Ensalada de la cena: lechuga lavada y cortada, 3 tomates y la cebolla en pluma. La palta, recién al servir: se oscurece.",
+      "Pechugas abiertas al medio tipo libro, secas con papel, con sal."
+    ] },
+    { t: "Quinoa", c: "!quinoa", l: [
+      "Cuando hierva: la quinoa, fuego bajo y tapada.",
+      "Mientras tanto, poné la mesa."
+    ], tm: [[15, "quinoa"]] },
+    { t: "Plancha", l: [
+      ["!quinoa", "Cuando a la quinoa le falten unos 5 min: plancha a fuego fuerte, vacía."],
+      ["quinoa", "Plancha a fuego fuerte, vacía."]
+    ], tm: [[4, "plancha caliente"]] },
+    { t: "Pechugas, primer lado", l: [
+      "Las pechugas a la plancha.",
+      ["!quinoa", "Cuando suene la quinoa: apagala y extendela en un plato playo para que se enfríe rápido."]
+    ], tm: [[5, "pechugas · primer lado"]] },
+    { t: "Pechugas, vuelta", l: [
+      "Dalas vuelta.",
+      "Mientras tanto: palta en cubos a la ensalada, con limón."
+    ], tm: [[5, "pechugas · segundo lado"]] },
+    { t: "Servir y vianda", l: [
+      "Abrí una pechuga al medio: sin nada rosado.",
+      "Para tu hija: tiritas de pollo y una cucharada de quinoa.",
+      ["!quinoa", "Tu quinoa con el bowl de la vianda, el jugo de ½ limón, 1 cdita de aceite y sal. Al tupper; del otro lado, un tomate. Se come fría."],
+      ["quinoa", "Tu ensalada de quinoa ya está: al tupper, con un tomate del otro lado."],
+      "A comer."
+    ], tm: [[20, "enfriar el tupper"]] }
+  ]},
+
+  "1-4": { ya: [["hamburguesas", "Ya armé las hamburguesas"], ["papas", "Ya corté las papas"]], p: [
+    { t: "Horno y cortes, sin fuego", l: [
+      "Prendé el horno a 200 °C.",
+      ["!papas", "Papas en cubos de 2 cm, lavadas y bien secas: a la fuente 2."],
+      ["papas", "Escurrí las papas que dejaste en agua y secalas bien: a la fuente 2."],
+      "½ cebolla en pluma y ½ frasco de champiñones escurridos: a la fuente 2 con las papas.",
+      ["!hamburguesas", "Hamburguesas: 3 latas de atún bien escurrido, 2 claras, 4 cdas de avena, ½ cebolla y perejil picados y sal. Formá 6 medallones en una fuente aceitada (fuente 1)."],
+      "Repollo y 2 zanahorias rallados, sin aderezo. Un puñado al compartimento chico del tupper."
+    ] },
+    { t: "Papas al horno", l: [
+      "Fuente 2 con 1 cda de aceite y sal: al horno.",
+      "Mientras tanto, lavá lo que usaste y poné la mesa."
+    ], tm: [[15, "papas · sumar hamburguesas"]] },
+    { t: "Hamburguesas al horno", l: [
+      "Cuando suene: revolvé las papas y meté la fuente de hamburguesas."
+    ], tm: [[10, "hamburguesas · dar vuelta"]] },
+    { t: "Dar vuelta", l: [
+      "Dalas vuelta con espátula, con cuidado. Revolvé las papas."
+    ], tm: [[10, "horno · terminar"]] },
+    { t: "Servir", l: [
+      "Para tu hija: una hamburguesa en trozos y una papa.",
+      "Tu porción de papas con champiñones al tupper, del lado grande. Destapado en la mesada.",
+      "Ensalada de repollo para la cena, con limón. A comer."
+    ], tm: [[20, "enfriar el tupper"]] }
+  ]},
+
+  "1-5": { ya: [["hervido", "Ya herví el brócoli y la coliflor"]], p: [
+    { t: "Horno y cortes, sin fuego", l: [
+      "Prendé el horno a 200 °C.",
+      "Olla con agua y sal, tapada, a hervir. Agua sola: no se quema nada.",
+      ["!hervido", "Brócoli y coliflor en ramitos."],
+      "Queso cremoso light en tiritas. La papa de tu hija pelada en cubos de 2 cm.",
+      "Bifes secos con papel de cocina, sin sal."
+    ] },
+    { t: "Hervir", l: [
+      "Cuando hierva: la papa.",
+      ["!hervido", "Cuando suene: los ramitos, a la misma olla."]
+    ], tm: [[5, "papa · sumar ramitos"], [7, "ramitos"]] },
+    { t: "Gratinar", l: [
+      "Escurrí. Ramitos a una fuente con las tiritas de queso arriba; la papa de ella, aparte. Al horno.",
+      "Mientras tanto: plancha a fuego fuerte, vacía."
+    ], tm: [[10, "gratinar"], [4, "plancha caliente"]] },
+    { t: "Bifes, primer lado", l: [
+      "Los bifes a la plancha caliente. No los muevas."
+    ], tm: [[3, "bifes · primer lado"]] },
+    { t: "Bifes, vuelta", l: [
+      "Dalos vuelta."
+    ], tm: [[3, "bifes · segundo lado"]] },
+    { t: "Servir", l: [
+      "Antes de salar, la porción de tu hija en tiritas, con su papa. Después, sal para los adultos.",
+      "A comer. Hoy no hay tupper."
+    ] }
+  ]},
+
+  "1-6": { ya: [["empanada", "Ya empané los filets"]], p: [
+    { t: "Horno y preparación, sin fuego", l: [
+      "Prendé el horno a 220 °C.",
+      ["!empanada", "2 claras batidas con sal y perejil picado en un plato hondo; pan rallado integral en otro."],
+      ["!empanada", "Cada filet por la clara y después por el pan rallado, apretando. A una fuente aceitada."],
+      "Ensalada de lechuga, tomate y zanahoria rallada, sin aderezo."
+    ] },
+    { t: "Al horno", l: [
+      "La fuente al horno.",
+      "Mientras tanto, poné la mesa."
+    ], tm: [[10, "merluza · primer lado"]] },
+    { t: "Vuelta", l: [
+      "Dalos vuelta con espátula."
+    ], tm: [[10, "merluza · segundo lado"]] },
+    { t: "Servir", l: [
+      "Para tu hija: revisá bien que no tenga espinas.",
+      "A comer. Hoy no hay tupper."
+    ] }
+  ]}
+};
 
 /* Desayunos de lunes a viernes, en el trabajo */
 const DESAYUNOS = [
@@ -838,7 +1282,7 @@ function renderHoy() {
 
   const semanal = esDiaSemanal(d);
   const prepEv = semanal ? ev("17:30", ["preparar"], "Preparar lo de la semana (20 min)", "", list(PREP) + `<a class="link" href="#recetas">Ver cómo se hacen →</a>`) : null;
-  const cocinar = `<button type="button" class="btn solid" data-cook="${m.ref}" style="align-self:flex-start">Modo cocina</button><details class="inline-details" id="hoy-steps"><summary>Ver el paso a paso</summary>${steps(m.pasos)}</details>
+  const cocinar = `<button type="button" class="btn solid" data-cook="${m.ref}" data-cook-date="${di}" style="align-self:flex-start">Modo cocina</button><details class="inline-details" id="hoy-steps"><summary>Ver el paso a paso</summary>${guiaHtml(m.ref)}</details>
      <a class="link" href="#recetas" data-open="${m.ref}">Abrir la receta completa →</a>${swapSelect(d)}`;
   const antesDormir = [
     m.vianda ? "Armá el tupper de mañana y dejalo enfriar 20 min destapado antes de la heladera." : null,
@@ -1026,7 +1470,7 @@ function renderRecetas() {
                 <button type="button" class="btn solid" data-cook="${w}-${i}" style="align-self:flex-start">Cocinar en modo cocina</button>
                 <div class="blk"><span class="label">Ingredientes</span>${list(m.ing)}</div>
                 <div class="blk"><span class="label">Se puede adelantar a la tarde</span>${list(m.adelantar)}</div>
-                <div class="blk"><span class="label">Paso a paso</span>${steps(m.pasos)}</div>
+                <div class="blk"><span class="label">Paso a paso: primero todos los cortes, sin fuego</span>${guiaHtml(`${w}-${i}`)}</div>
                 ${m.tupper ? `<div class="blk"><span class="label">Armado del tupper</span><p>${esc(m.tupper)}</p></div>` : ""}
                 <div class="blk"><span class="label">El plato de tu hija</span><p>${esc(platoHija(m))}</p></div>
                 <div class="blk"><span class="label">¿Qué les pareció?</span>
@@ -1282,50 +1726,90 @@ function resumenCard(end, titulo) {
 }
 
 /* ---------- modo cocina ---------- */
-const cook = { ref: null, i: 0, lock: null, timers: [], ctx: null };
+const cook = { ref: null, date: null, i: 0, ya: new Set(), lock: null, timers: [], ctx: null };
 try { cook.timers = JSON.parse(localStorage.getItem("nutri-timers") || "[]").filter(t => t.end > Date.now() - 36e5); } catch (e) {}
 document.body.insertAdjacentHTML("beforeend", `<div id="cook" class="cook" role="dialog" aria-modal="true" aria-labelledby="cook-title" hidden></div><button type="button" id="cook-pill" class="cook-pill" hidden></button>`);
 function saveTimers() { try { localStorage.setItem("nutri-timers", JSON.stringify(cook.timers)); } catch (e) {} }
 function cookMenu() { const [w, d] = cook.ref.split("-").map(Number); return MENU[w][d]; }
+const cap = s => String(s).charAt(0).toUpperCase() + String(s).slice(1);
+/* Lo que adelantaron a la tarde queda guardado en este celular, para esa cena y ese día */
+function loadYa() {
+  try { const o = JSON.parse(localStorage.getItem("nutri-ya") || "{}"); return new Set(o.ref === cook.ref && o.date === cook.date ? o.ids : []); } catch (e) { return new Set(); }
+}
+function saveYa() { try { localStorage.setItem("nutri-ya", JSON.stringify({ ref: cook.ref, date: cook.date, ids: [...cook.ya] })); } catch (e) {} }
+function condOk(c, ya) { return !c || (c[0] === "!" ? !ya.has(c.slice(1)) : ya.has(c)); }
+function guiaPasos(ref, ya) {
+  const g = GUIAS[ref];
+  if (!g) { const [w, d] = ref.split("-").map(Number); return MENU[w][d].pasos.map((x, i) => ({ t: "Paso " + (i + 1), l: [x], tm: minutesIn(x).map(n => [n, "paso " + (i + 1)]) })); }
+  return g.p.filter(p => condOk(p.c, ya)).map(p => ({ t: p.t, l: p.l.map(x => typeof x === "string" ? x : condOk(x[0], ya) ? x[1] : null).filter(Boolean), tm: p.tm || [] }));
+}
+function guiaHtml(ref) {
+  return `<ol class="guia">${guiaPasos(ref, new Set()).map(p => `<li><strong>${esc(p.t)}</strong>${p.tm.length ? ` <span class="sub">${p.tm.map(([n, l]) => `⏱ ${n} min ${esc(l)}`).join(" · ")}</span>` : ""}<ul class="plain">${p.l.map(x => `<li>${esc(x)}</li>`).join("")}</ul></li>`).join("")}</ol>`;
+}
+function cierreCook() {
+  const m = cookMenu(), d = cook.date ? fromIso(cook.date) : startOfDay(today), man = addDays(d, 1);
+  const des = man.getDay() >= 1 && man.getDay() <= 5 ? DESAYUNOS[man.getDay() - 1] : null;
+  const prot = protein(menuFor(man));
+  return [
+    m.vianda ? "Cuando suene «enfriar el tupper»: tapalo y a la heladera." : null,
+    des ? "A la bolsa, lo del desayuno de mañana: " + des.ing.map(x => x.split(" · ")[0].toLowerCase()).join(", ") + "." : null,
+    prot ? `Si ${prot} de la cena de mañana está en el freezer, pasá el paquete a la heladera.` : null,
+    "Lavá lo que quedó y listo."
+  ].filter(Boolean);
+}
+function cookPages() { return [{ intro: true }, ...guiaPasos(cook.ref, cook.ya), { t: "Antes de dormir", l: cierreCook(), tm: [], fin: true }]; }
+function fmtRem(ms) {
+  const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
+  return (h ? h + ":" + String(mm).padStart(2, "0") : mm) + ":" + String(ss).padStart(2, "0");
+}
 function minutesIn(t) {
   const out = []; const re = /(\d+)(?:\s*[–-]\s*\d+)?\s*min\b/g; let m;
   while ((m = re.exec(t))) { const n = +m[1]; if (n > 0 && n <= 240 && !out.includes(n)) out.push(n); }
   return out;
 }
-function fmtRem(ms) {
-  const s = Math.max(0, Math.ceil(ms / 1000)), h = Math.floor(s / 3600), mm = Math.floor(s % 3600 / 60), ss = s % 60;
-  return (h ? h + ":" + String(mm).padStart(2, "0") : mm) + ":" + String(ss).padStart(2, "0");
-}
 function timersHtml() {
   const now = Date.now();
   return cook.timers.map(t => {
     const done = t.end <= now;
-    return `<div class="timer${done ? " done" : ""}" role="timer"><span>${esc(t.label)} · ${t.n} min</span><strong>${done ? "¡Listo!" : fmtRem(t.end - now)}</strong><button type="button" class="x" data-timer-del="${t.id}" aria-label="${done ? "Apagar" : "Cancelar"} el temporizador">✕</button></div>`;
+    return `<div class="timer${done ? " done" : ""}" role="timer"><span>${esc(cap(t.label))}</span><strong>${done ? "¡Listo!" : fmtRem(t.end - now)}</strong><button type="button" class="x" data-timer-del="${t.id}" aria-label="${done ? "Apagar" : "Cancelar"} el temporizador">✕</button></div>`;
   }).join("");
 }
 function renderCook() {
-  const m = cookMenu(), n = m.pasos.length, t = m.pasos[cook.i], last = cook.i === n - 1;
+  const m = cookMenu(), pages = cookPages();
+  if (cook.i >= pages.length) cook.i = pages.length - 1;
+  const pg = pages[cook.i], n = pages.length - 2, last = cook.i === pages.length - 1, now = Date.now();
+  const g = GUIAS[cook.ref];
+  const head = pg.intro ? "Antes de empezar" : pg.fin ? "Al terminar" : `Paso ${cook.i} de ${n}`;
+  let body;
+  if (pg.intro) {
+    body = `<p class="cook-lead">Unos ${esc(m.tiempo)}. Primero se corta todo, sin fuego. Después, cada paso te dice qué hacer mientras algo se cocina.</p>
+      ${g && g.ya.length ? `<div class="blk"><span class="label">¿Adelantaste algo a la tarde?</span>${g.ya.map(([id, t]) => `<label class="check"><input type="checkbox" data-ya="${id}" ${cook.ya.has(id) ? "checked" : ""}><span>${esc(t)}</span></label>`).join("")}<p class="note">Lo que marques se saltea en los pasos.</p></div>` : ""}
+      <details class="inline-details" open><summary>Sacá a la mesada</summary>${list(m.ing)}</details>`;
+  } else {
+    body = `<h3 class="cook-title">${esc(pg.t)}</h3>
+      <ul class="cook-lines">${pg.l.map(x => `<li${/^Mientras/.test(x) ? ` class="mientras"` : ""}>${esc(x)}</li>`).join("")}</ul>
+      ${pg.tm.length ? `<div class="cook-tbtns">${pg.tm.map(([mm, l]) => { const run = cook.timers.some(t => t.ref === cook.ref && t.key === l && t.end > now); return `<button type="button" class="btn${run ? "" : " tim"}" data-timer="${mm}" data-tl="${esc(l)}" ${run ? "disabled" : ""}>⏱ ${mm} min · ${esc(l)}${run ? " (en marcha)" : ""}</button>`; }).join("")}</div>` : ""}
+      ${pg.fin ? "" : `<form class="inline-form cook-other" data-timer-form><input type="number" inputmode="numeric" min="1" max="240" placeholder="min" aria-label="Minutos del temporizador"><button type="submit" class="btn ghost">⏱ Otro tiempo</button></form>`}`;
+  }
   document.getElementById("cook").innerHTML = `<div class="cook-in">
-    <div class="cook-top"><div><span class="label">Modo cocina · paso ${cook.i + 1} de ${n}</span><h2 id="cook-title">${esc(m.cena)}</h2></div>
+    <div class="cook-top"><div><span class="label">Modo cocina · ${head}</span><h2 id="cook-title">${esc(m.cena)}</h2></div>
       <button type="button" class="x" data-cook-close aria-label="Salir del modo cocina">✕</button></div>
-    <div class="cook-bar" aria-hidden="true"><i style="width:${(cook.i + 1) / n * 100}%"></i></div>
+    <div class="cook-bar" aria-hidden="true"><i style="width:${cook.i / (pages.length - 1) * 100}%"></i></div>
     <div class="cook-timers" aria-live="polite">${timersHtml()}</div>
-    <p class="cook-step">${esc(t)}</p>
-    <div class="cook-tbtns">${minutesIn(t).map(x => `<button type="button" class="btn" data-timer="${x}">⏱ ${x} min</button>`).join("")}
-      <form class="inline-form" data-timer-form><input type="number" inputmode="numeric" min="1" max="240" placeholder="min" aria-label="Minutos del temporizador"><button type="submit" class="btn ghost">⏱ Otro tiempo</button></form></div>
-    ${last && m.tupper ? `<p class="note"><strong>Tupper:</strong> ${esc(m.tupper)}</p>` : ""}
-    <details class="inline-details"><summary>Ingredientes</summary>${list(m.ing)}</details>
-    <p class="note">${"wakeLock" in navigator ? "La pantalla queda prendida mientras está abierto, así escuchás el aviso." : "Este navegador no deja la pantalla prendida: tocala cada tanto para que suene el aviso."}</p>
+    ${body}
+    ${pg.intro ? `<p class="note">${"wakeLock" in navigator ? "La pantalla queda prendida mientras esto está abierto, así escuchás los avisos." : "Este navegador no deja la pantalla prendida: tocala cada tanto para que suenen los avisos."}</p>` : ""}
     <div class="cook-nav"><button type="button" class="btn" data-cook-step="-1" ${cook.i === 0 ? "disabled" : ""}>‹ Anterior</button>
-      <button type="button" class="btn solid" data-cook-step="1">${last ? "Terminar" : "Siguiente ›"}</button></div>
+      <button type="button" class="btn solid" data-cook-step="1">${pg.intro ? "Empezar ›" : last ? "Terminar" : "Siguiente ›"}</button></div>
   </div>`;
+  document.getElementById("cook").scrollTop = 0;
 }
 async function lockOn() {
   try { if ("wakeLock" in navigator && !cook.lock) { cook.lock = await navigator.wakeLock.request("screen"); cook.lock.addEventListener("release", () => { cook.lock = null; }); } } catch (e) {}
 }
 function cookOpen() { return !document.getElementById("cook").hidden; }
-function openCook(ref) {
-  if (ref && ref !== cook.ref) { cook.ref = ref; cook.i = 0; }
+function openCook(ref, date) {
+  date = date || iso(today);
+  if (ref && (ref !== cook.ref || date !== cook.date)) { cook.ref = ref; cook.date = date; cook.i = 0; cook.ya = loadYa(); }
   if (!cook.ref) return;
   renderCook();
   document.getElementById("cook").hidden = false;
@@ -1357,12 +1841,12 @@ function beep() {
     });
   } catch (e) {}
 }
-function addTimer(n) {
+function addTimer(n, label) {
   audioReady();
-  cook.timers.push({ id: rid(), n, ref: cook.ref, label: `Paso ${cook.i + 1}`, end: Date.now() + n * 60000, beeped: 0 });
-  saveTimers(); tickCook();
+  cook.timers.push({ id: rid(), n, ref: cook.ref, label: (label || `paso ${cook.i}`) + ` · ${n} min`, key: label || "", end: Date.now() + n * 60000, beeped: 0 });
+  saveTimers(); tickCook(); if (cookOpen()) renderCook();
 }
-function delTimer(id) { cook.timers = cook.timers.filter(t => t.id !== id); saveTimers(); tickCook(); }
+function delTimer(id) { cook.timers = cook.timers.filter(t => t.id !== id); saveTimers(); tickCook(); if (cookOpen()) renderCook(); }
 let cookTick = null;
 function tickCook() {
   const now = Date.now();
@@ -1473,6 +1957,7 @@ document.addEventListener("focusout", () => setTimeout(() => {
 /* ---------- acciones ---------- */
 document.addEventListener("change", e => {
   const t = e.target;
+  if (t.matches("input[data-ya]")) { if (t.checked) cook.ya.add(t.dataset.ya); else cook.ya.delete(t.dataset.ya); saveYa(); return; }
   if (t.matches("input[type=checkbox][data-key]")) {
     store.set(t.dataset.key, t.checked);
     updateLeft();
@@ -1493,16 +1978,16 @@ document.addEventListener("change", e => {
 document.addEventListener("click", e => {
   const b = e.target.closest("button, a");
   if (!b) return;
-  if (b.matches("[data-cook]")) { openCook(b.dataset.cook); return; }
+  if (b.matches("[data-cook]")) { openCook(b.dataset.cook, b.dataset.cookDate); return; }
   if (b.matches("[data-cook-close]")) { closeCook(); return; }
   if (b.matches("[data-cook-step]")) {
     const i = cook.i + Number(b.dataset.cookStep);
-    if (i >= cookMenu().pasos.length) { closeCook(); return; }
+    if (i >= cookPages().length) { closeCook(); return; }
     cook.i = Math.max(0, i); renderCook(); return;
   }
-  if (b.matches("[data-timer]")) { addTimer(+b.dataset.timer); return; }
+  if (b.matches("[data-timer]")) { addTimer(+b.dataset.timer, b.dataset.tl); return; }
   if (b.matches("[data-timer-del]")) { delTimer(b.dataset.timerDel); return; }
-  if (b.id === "cook-pill") { openCook(b.dataset.ref || cook.ref); return; }
+  if (b.id === "cook-pill") { openCook(b.dataset.ref || cook.ref, cook.date); return; }
   if (b.id === "ics-btn") { downloadIcs(); return; }
   if (b.dataset.day !== undefined && b.matches("[data-day]")) { selDay = +b.dataset.day; refresh(["hoy", "compras"]); return; }
   if (b.id === "flip") { store.set("weekOffset", (store.get("weekOffset", 0) + 1) % 2); refresh(); return; }
